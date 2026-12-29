@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { stripe } from '@/lib/stripe'
+import { canManageAssinatura } from '@/lib/permissions'
 
 export async function POST() {
   try {
@@ -10,9 +11,13 @@ export async function POST() {
 
     const { data: profile } = await supabase
       .from('profiles')
-      .select('companies(stripe_customer_id)')
+      .select('role, companies(stripe_customer_id)')
       .eq('id', user.id)
       .single()
+
+    if (!canManageAssinatura(profile?.role)) {
+      return NextResponse.json({ error: 'Só o proprietário da conta pode alterar a assinatura.' }, { status: 403 })
+    }
 
     const customerId = profile?.companies?.stripe_customer_id
     if (!customerId) {
@@ -21,7 +26,7 @@ export async function POST() {
 
     const session = await stripe.billingPortal.sessions.create({
       customer: customerId,
-      return_url: `${process.env.NEXT_PUBLIC_APP_URL}/dashboard`,
+      return_url: `${process.env.NEXT_PUBLIC_APP_URL}/perfil`,
     })
 
     return NextResponse.json({ url: session.url })

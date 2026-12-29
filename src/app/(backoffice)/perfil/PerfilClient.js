@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { User, Lock, CheckCircle, ShieldAlert } from 'lucide-react'
+import { User, Lock, CheckCircle, ShieldAlert, CreditCard } from 'lucide-react'
 
 const roleColors = {
   admin:        'bg-blue-500/10 text-blue-400 border-blue-500/20',
@@ -12,7 +12,60 @@ const roleColors = {
   atendente:    'bg-slate-500/10 text-slate-400 border-slate-500/20',
 }
 
-export default function PerfilClient({ profile, isDemo = false }) {
+const NOME_PLANO = { free: 'Teste grátis', pro: 'Pro', business: 'Business' }
+
+function Assinatura({ plano, ativaNoStripe }) {
+  const [loading, setLoading] = useState(false)
+  const [erro, setErro] = useState('')
+
+  async function abrirPortal() {
+    setErro('')
+    setLoading(true)
+    try {
+      const res = await fetch('/api/stripe/portal', { method: 'POST' })
+      const json = await res.json()
+      if (json.url) {
+        window.location.assign(json.url)
+        return
+      }
+      setErro(json.error || 'Erro ao abrir a assinatura.')
+    } catch {
+      setErro('Erro de conexão. Tente novamente.')
+    }
+    setLoading(false)
+  }
+
+  const botao = 'self-start bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-semibold rounded-xl px-5 py-2.5 text-sm transition-colors'
+
+  return (
+    <div className="bg-[#151820] border border-white/5 rounded-2xl p-6 mb-4 flex flex-col gap-4">
+      <div className="flex items-center gap-2">
+        <CreditCard size={16} className="text-slate-400" />
+        <h2 className="text-sm font-semibold text-slate-300">Assinatura</h2>
+      </div>
+      <div>
+        <p className="text-sm text-white">Plano atual: <span className="font-semibold">{NOME_PLANO[plano] ?? plano}</span></p>
+        <p className="text-xs text-slate-500 mt-1">
+          {ativaNoStripe
+            ? 'Troque de plano, atualize o cartão, veja faturas ou cancele.'
+            : 'Você não tem cobrança ativa. Escolha um plano quando quiser.'}
+        </p>
+      </div>
+      {erro && (
+        <p className="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">{erro}</p>
+      )}
+      {ativaNoStripe ? (
+        <button type="button" onClick={abrirPortal} disabled={loading} className={botao}>
+          {loading ? 'Abrindo...' : 'Gerenciar assinatura'}
+        </button>
+      ) : (
+        <a href="/planos" className={botao}>Ver planos</a>
+      )}
+    </div>
+  )
+}
+
+export default function PerfilClient({ profile, isDemo = false, assinatura = null }) {
   const initials = profile.nome.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase()
 
   const [nome, setNome] = useState(profile.nome)
@@ -131,6 +184,8 @@ export default function PerfilClient({ profile, isDemo = false }) {
           <p className="text-sm text-indigo-300">Esta é uma conta de demonstração. A edição de nome e senha está desabilitada.</p>
         </div>
       )}
+
+      {assinatura && <Assinatura {...assinatura} />}
 
       {/* Alterar nome */}
       <div className="bg-[#151820] border border-white/5 rounded-2xl p-6 mb-4">

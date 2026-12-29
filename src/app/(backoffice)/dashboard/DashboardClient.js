@@ -106,8 +106,8 @@ export default function DashboardClient({ profile, lojas, verRelatorioAtendente,
           <div className="flex items-center gap-3">
             <span className="text-green-400 text-lg">🎉</span>
             <div>
-              <p className="text-sm font-medium text-green-300">Upgrade realizado com sucesso!</p>
-              <p className="text-xs text-green-400/70 mt-0.5">Seu plano foi atualizado. Os novos recursos já estão disponíveis.</p>
+              <p className="text-sm font-medium text-green-300">Alteração de plano confirmada!</p>
+              <p className="text-xs text-green-400/70 mt-0.5">Mudanças para um plano maior valem em instantes. Se o novo plano for menor, ele pode começar só na próxima renovação.</p>
             </div>
           </div>
           <button onClick={() => setShowUpgradeBanner(false)} className="text-green-400/50 hover:text-green-300 text-lg ml-4">✕</button>

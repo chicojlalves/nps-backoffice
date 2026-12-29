@@ -48,6 +48,11 @@ export function canViewComentarios(role, plan) {
   return false
 }
 
+// Contratar, trocar ou cancelar o plano da empresa
+export function canManageAssinatura(role) {
+  return ['admin', 'proprietario'].includes(role)
+}
+
 export function canManageStores(role) {
   return ['admin', 'proprietario'].includes(role)
 }

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { stripe, PLANS } from '@/lib/stripe'
-import { assinaturaValida } from '@/lib/permissions'
+import { assinaturaValida, canManageAssinatura } from '@/lib/permissions'
 import { decidirAssinatura } from '@/lib/assinatura'
 
 export async function POST(request) {
@@ -17,11 +17,15 @@ export async function POST(request) {
     // Busca company do usuário
     const { data: profile } = await supabase
       .from('profiles')
-      .select('company_id, companies(nome, email, stripe_customer_id, subscription_status, stripe_subscription_id, created_at)')
+      .select('role, company_id, companies(nome, email, stripe_customer_id, subscription_status, stripe_subscription_id, created_at)')
       .eq('id', user.id)
       .single()
 
-    if (!profile?.company_id) {
+    if (!canManageAssinatura(profile?.role)) {
+      return NextResponse.json({ error: 'Só o proprietário da conta pode alterar a assinatura.' }, { status: 403 })
+    }
+
+    if (!profile.company_id) {
       return NextResponse.json({ error: 'Empresa não encontrada' }, { status: 400 })
     }
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  canViewAuditoria, canViewComentarios, canViewRelatorioAtendente,
+  canManageAssinatura, canViewAuditoria, canViewComentarios, canViewRelatorioAtendente,
   canViewRelatorioLoja, planoParaRelatorios,
 } from '../src/lib/permissions.js'
 
@@ -29,6 +29,13 @@ test('Free volta a ser limitado após 30 dias ou sem teste ativo', () => {
     assert.equal(canViewComentarios('proprietario', plano), false)
     assert.equal(canViewRelatorioLoja('proprietario', plano), false)
   }
+})
+
+test('só proprietário e admin mexem na assinatura', () => {
+  assert.deepEqual(
+    ['admin', 'proprietario', 'supervisor', 'gerente', 'atendente'].filter(canManageAssinatura),
+    ['admin', 'proprietario'],
+  )
 })
 
 test('planos pagos não mudam', () => {
