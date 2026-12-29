@@ -100,7 +100,7 @@ export default function PlanosPage() {
           >
             {plano.destaque && (
               <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-400 text-white text-xs font-semibold px-3 py-1 rounded-full">
-                Mais popular
+                Recomendado
               </span>
             )}
 

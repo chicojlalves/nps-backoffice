@@ -8,17 +8,14 @@ export const PLANS = {
   free: {
     name: 'Free',
     priceId: process.env.STRIPE_PRICE_FREE,
-    trialDays: 30,
   },
   pro: {
     name: 'Pro',
     priceId: process.env.STRIPE_PRICE_PRO,
-    trialDays: 0,
   },
   business: {
     name: 'Business',
     priceId: process.env.STRIPE_PRICE_BUSINESS,
-    trialDays: 0,
   },
 }
 

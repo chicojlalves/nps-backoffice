@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { stripe, PLANS } from '@/lib/stripe'
+import { assinaturaValida } from '@/lib/permissions'
 
 export async function POST(request) {
   try {
@@ -15,7 +16,7 @@ export async function POST(request) {
     // Busca company do usuário
     const { data: profile } = await supabase
       .from('profiles')
-      .select('company_id, companies(nome, email, stripe_customer_id)')
+      .select('company_id, companies(nome, email, stripe_customer_id, subscription_status, stripe_subscription_id, created_at)')
       .eq('id', user.id)
       .single()
 
@@ -24,6 +25,22 @@ export async function POST(request) {
     }
 
     const company = profile.companies
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL
+
+    // Verifica se empresa já tem lojas — define o próximo passo
+    const { count } = await supabase
+      .from('stores')
+      .select('id', { count: 'exact', head: true })
+      .eq('company_id', profile.company_id)
+
+    // O teste grátis começa na criação da conta: não passa pelo Stripe nem pede cartão
+    if (planKey === 'free') {
+      if (!assinaturaValida(company)) {
+        return NextResponse.json({ error: 'Seu teste grátis terminou. Escolha o plano Pro ou Business para continuar.' }, { status: 403 })
+      }
+      return NextResponse.json({ url: count === 0 ? `${appUrl}/onboarding/loja` : `${appUrl}/dashboard` })
+    }
+
     let customerId = company.stripe_customer_id
 
     // Cria customer no Stripe se não existir
@@ -44,14 +61,6 @@ export async function POST(request) {
         .eq('id', profile.company_id)
     }
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL
-
-    // Verifica se empresa já tem lojas — define destino pós pagamento
-    const { count } = await supabase
-      .from('stores')
-      .select('id', { count: 'exact', head: true })
-      .eq('company_id', profile.company_id)
-
     const successUrl = count === 0
       ? `${appUrl}/onboarding/loja`
       : `${appUrl}/dashboard?upgrade=1`
@@ -63,10 +72,6 @@ export async function POST(request) {
       success_url: successUrl,
       cancel_url: `${appUrl}/planos`,
       metadata: { company_id: profile.company_id, plan: planKey },
-    }
-
-    if (plan.trialDays > 0) {
-      sessionParams.subscription_data = { trial_period_days: plan.trialDays }
     }
 
     const session = await stripe.checkout.sessions.create(sessionParams)
