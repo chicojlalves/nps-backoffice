@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
 import { normalizarWhatsApp } from '@/lib/contato'
 import { CheckCircle, Store } from 'lucide-react'
 
@@ -49,21 +48,29 @@ export default function PesquisaClient({ store_id, company_id, atendentes, store
     setErro('')
     setLoading(true)
 
-    const supabase = createClient()
-    const { error } = await supabase.from('responses').insert({
-      store_id,
-      company_id,
-      score,
-      attendant: attendant || null,
-      comment: comment || null,
-      ...(telefone && { contact_phone: telefone, contact_consent: true }),
-    })
-
-    setLoading(false)
-
-    if (error) {
-      setErro('Erro ao enviar. Tente novamente.')
+    try {
+      const res = await fetch('/api/pesquisa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          store_id,
+          company_id,
+          score,
+          attendant,
+          comment,
+          ...(telefone && { contact_phone: telefone, contact_consent: true }),
+        }),
+      })
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}))
+        setErro(json.error || 'Erro ao enviar. Tente novamente.')
+        return
+      }
+    } catch {
+      setErro('Sem conexão. Tente novamente.')
       return
+    } finally {
+      setLoading(false)
     }
 
     setEnviado(true)
@@ -179,6 +186,7 @@ export default function PesquisaClient({ store_id, company_id, atendentes, store
                   onChange={e => setComment(e.target.value)}
                   placeholder="Conte-nos mais sobre sua experiência..."
                   rows={3}
+                  maxLength={2000}
                   className="bg-[#0f1117] border border-white/10 rounded-xl px-4 py-3 text-white placeholder-slate-600 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 transition resize-none"
                 />
               </div>
