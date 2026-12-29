@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { stripe, PLANS } from '@/lib/stripe'
 import { assinaturaValida } from '@/lib/permissions'
+import { decidirAssinatura } from '@/lib/assinatura'
 
 export async function POST(request) {
   try {
@@ -59,6 +60,38 @@ export async function POST(request) {
         .from('companies')
         .update({ stripe_customer_id: customerId })
         .eq('id', profile.company_id)
+    }
+
+    // Consulta o Stripe, e não o banco, porque o webhook pode atrasar
+    const { data: assinaturas } = await stripe.subscriptions.list({
+      customer: customerId,
+      status: 'all',
+      limit: 100,
+    })
+    const { acao, assinatura } = decidirAssinatura(assinaturas, plan.priceId)
+
+    if (acao === 'manter') return NextResponse.json({ url: `${appUrl}/dashboard` })
+
+    if (acao !== 'contratar') {
+      const portal = { customer: customerId, return_url: `${appUrl}/planos` }
+
+      // O cliente vê a diferença proporcional e confirma no portal do Stripe
+      if (acao === 'trocar') {
+        portal.flow_data = {
+          type: 'subscription_update_confirm',
+          subscription_update_confirm: {
+            subscription: assinatura.id,
+            items: [{ id: assinatura.items.data[0].id, price: plan.priceId, quantity: 1 }],
+          },
+          after_completion: {
+            type: 'redirect',
+            redirect: { return_url: `${appUrl}/dashboard?upgrade=1` },
+          },
+        }
+      }
+
+      const session = await stripe.billingPortal.sessions.create(portal)
+      return NextResponse.json({ url: session.url })
     }
 
     const successUrl = count === 0
