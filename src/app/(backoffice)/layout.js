@@ -1,5 +1,6 @@
 import { getProfile } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
+import { ehDemo } from '@/lib/demo/usuario'
 import Sidebar from '@/components/Sidebar'
 import { AlertTriangle, Zap, ArrowRight } from 'lucide-react'
 
@@ -26,7 +27,7 @@ async function getTrialInfo(companyId) {
 async function getIsDemo() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  return user?.email === 'demo@vozcx.com.br'
+  return ehDemo(user)
 }
 
 export default async function BackofficeLayout({ children }) {

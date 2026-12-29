@@ -18,7 +18,7 @@ export default function PoliticaDePrivacidade() {
           <div className="mb-12">
             <p className="text-indigo-400 text-sm font-medium mb-3 tracking-wide uppercase">Legal</p>
             <h1 className="text-4xl font-bold text-white mb-3">Política de Privacidade</h1>
-            <p className="text-slate-500 text-sm">Última atualização: Junho de 2026</p>
+            <p className="text-slate-500 text-sm">Última atualização: Dezembro de 2026</p>
           </div>
 
           {/* Intro */}
@@ -54,6 +54,7 @@ export default function PoliticaDePrivacidade() {
                 'Comentários enviados',
                 'Loja ou unidade avaliada',
                 'Atendente selecionado, quando aplicável',
+                'WhatsApp, se o cliente informar e autorizar o contato da empresa avaliada',
               ]} />
               <p className="mt-4 text-slate-500 text-sm">
                 A VozCX não solicita dados pessoais sensíveis dos consumidores finais.

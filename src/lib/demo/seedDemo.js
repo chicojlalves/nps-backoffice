@@ -1,27 +1,14 @@
+import { randomUUID } from 'node:crypto'
 import { createClient } from '@/lib/supabase/service'
-
-const DEMO_EMAIL = 'demo@vozcx.com.br'
+import { limparDemosAntigas } from './limparDemo'
+import { PERIODOS_DEMO, dataAleatoria } from './datas'
 
 export async function seedDemo() {
   const supabase = createClient()
 
-  // --- Cleanup previous demo data ---
-  const { data: { users } } = await supabase.auth.admin.listUsers()
-  const demoAuthUser = users.find(u => u.email === DEMO_EMAIL)
-  if (demoAuthUser) {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('company_id')
-      .eq('id', demoAuthUser.id)
-      .single()
-    if (profile?.company_id) {
-      await supabase.from('responses').delete().eq('company_id', profile.company_id)
-      await supabase.from('stores').delete().eq('company_id', profile.company_id)
-      await supabase.from('profiles').delete().eq('company_id', profile.company_id)
-      await supabase.from('companies').delete().eq('id', profile.company_id)
-    }
-    await supabase.auth.admin.deleteUser(demoAuthUser.id)
-  }
+  // Cada visitante tem conta e empresa próprias, para uma demo não derrubar a outra
+  const email = `demo+${randomUUID()}@vozcx.com.br`
+  await limparDemosAntigas(supabase)
 
   // --- Create demo company ---
   const { data: company, error: companyErr } = await supabase
@@ -42,9 +29,10 @@ export async function seedDemo() {
 
   // --- Create demo auth user ---
   const { data: authData, error: authErr } = await supabase.auth.admin.createUser({
-    email: DEMO_EMAIL,
+    email,
     password: process.env.DEMO_PASSWORD,
     email_confirm: true,
+    app_metadata: { demo: true },
   })
   if (authErr) throw new Error('auth: ' + authErr.message)
 
@@ -59,15 +47,6 @@ export async function seedDemo() {
   if (profileErr) throw new Error('profile: ' + profileErr.message)
 
   // --- Generate 548 responses ---
-  const months = [
-    { month: 1, nps: 68, count: 82 },
-    { month: 2, nps: 70, count: 88 },
-    { month: 3, nps: 72, count: 92 },
-    { month: 4, nps: 74, count: 96 },
-    { month: 5, nps: 75, count: 95 },
-    { month: 6, nps: 76, count: 95 },
-  ]
-
   const attendants = [
     'Ana Paula', 'Camila Rocha', 'Felipe Souza', 'Bruno Santos',
     'Henrique Costa', 'Daniel Lima', 'Eduarda Alves', 'Gabriela Martins',
@@ -112,18 +91,11 @@ export async function seedDemo() {
     return Math.floor(Math.random() * 7)
   }
 
-  function randomDate(year, month) {
-    const daysInMonth = new Date(year, month, 0).getDate()
-    const day = 1 + Math.floor(Math.random() * daysInMonth)
-    const hour = 8 + Math.floor(Math.random() * 11)
-    const min = Math.floor(Math.random() * 60)
-    return new Date(year, month - 1, day, hour, min).toISOString()
-  }
-
   const storeIds = stores.map(s => s.id)
   const rows = []
+  const agora = new Date()
 
-  for (const { month, nps, count } of months) {
+  for (const { diasAtras, nps, count } of PERIODOS_DEMO) {
     for (let i = 0; i < count; i++) {
       const score = scoreForNps(nps)
       let comment = null
@@ -131,13 +103,18 @@ export async function seedDemo() {
       else if (score >= 7 && Math.random() < 0.25) comment = pick(neutralComments)
       else if (score <= 6 && Math.random() < 0.35) comment = pick(detractorComments)
 
+      // Números fictícios: na demo, o painel não abre o WhatsApp
+      const deixouContato = score <= 6 && Math.random() < 0.6
+
       rows.push({
         company_id: companyId,
         store_id: pick(storeIds),
         score,
         attendant: pick(attendants),
         comment,
-        created_at: randomDate(2026, month),
+        contact_phone: deixouContato ? `55119000${String(10000 + rows.length)}` : null,
+        contact_consent: deixouContato,
+        created_at: dataAleatoria(agora, diasAtras),
       })
     }
   }
@@ -147,5 +124,5 @@ export async function seedDemo() {
     if (error) throw new Error('responses: ' + error.message)
   }
 
-  return { companyId, stores: storeNames, responses: rows.length }
+  return { email, companyId, stores: storeNames, responses: rows.length }
 }

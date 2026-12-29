@@ -13,7 +13,7 @@ const planos = [
     recursos: [
       '1 loja',
       'Coleta de NPS via QR Code',
-      'Dashboard básico',
+      'Dashboard completo durante o teste',
       'Válido por 30 dias',
     ],
     destaque: false,
@@ -29,7 +29,8 @@ const planos = [
       'Até 5 lojas',
       'Dashboard completo',
       'Múltiplos usuários',
-      'Relatórios por atendente',
+      'NPS por loja e por atendente',
+      'Comentários dos clientes',
       'Suporte por e-mail',
     ],
     destaque: true,

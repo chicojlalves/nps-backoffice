@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { TrendingUp, Users, ThumbsUp, ThumbsDown, RefreshCw } from 'lucide-react'
+import { TrendingUp, Users, ThumbsUp, ThumbsDown, RefreshCw, MessageCircle } from 'lucide-react'
 import { LineChart, BarChart, DonutChart } from '@/components/Charts'
 import DemoTour from '@/components/DemoTour'
 
@@ -228,6 +228,39 @@ export default function DashboardClient({ profile, lojas, verRelatorioAtendente,
         })}
       </div>
 
+      {/* Clientes insatisfeitos que deixaram contato */}
+      {!loading && data?.recuperar?.length > 0 && (
+        <div className="bg-[#151820] border border-rose-500/20 rounded-2xl overflow-hidden mb-6">
+          <div className="px-6 py-4 border-b border-white/5">
+            <h3 className="text-sm font-semibold text-white">Clientes para recuperar</h3>
+            <p className="text-xs text-slate-500 mt-0.5">Deram nota de 0 a 6 e autorizaram contato pelo WhatsApp.</p>
+          </div>
+          <ul className="max-h-96 overflow-y-auto divide-y divide-white/5">
+            {data.recuperar.map(c => (
+              <li key={c.id} className="px-6 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                <span className="text-lg font-bold text-rose-400 w-8 flex-shrink-0">{c.score}</span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm text-slate-300 break-words">{c.comment || 'Sem comentário'}</p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {c.store} · {c.attendant} · {new Date(c.timestamp).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
+                  </p>
+                </div>
+                {isDemo ? (
+                  <span className="text-xs text-slate-500 flex-shrink-0">Contato fictício</span>
+                ) : (
+                  <a href={`https://wa.me/${c.phone}?text=${encodeURIComponent(`Olá! Aqui é da ${profile.companies?.nome ?? 'loja'}. Recebemos sua avaliação e queremos resolver o que aconteceu. Pode nos contar mais?`)}`}
+                    target="_blank" rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition flex-shrink-0">
+                    <MessageCircle size={14} />
+                    Chamar no WhatsApp
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       {/* Gráficos linha + donut */}
       <div id="tour-evolucao" className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
         <div className="lg:col-span-2 bg-[#151820] border border-white/5 rounded-2xl p-6">
@@ -259,7 +292,7 @@ export default function DashboardClient({ profile, lojas, verRelatorioAtendente,
         </div>
       </div>
 
-      {/* NPS por atendente — Pro e Business */}
+      {/* NPS por atendente — Pro, Business e teste grátis */}
       {!loading && verRelatorioAtendente && data?.byAttendant?.length > 0 && (
         <div id="tour-atendente" className="bg-[#151820] border border-white/5 rounded-2xl p-6 mb-6">
           <h3 className="text-sm font-semibold text-slate-300 mb-4">NPS por atendente</h3>
@@ -270,7 +303,7 @@ export default function DashboardClient({ profile, lojas, verRelatorioAtendente,
         </div>
       )}
 
-      {/* NPS por loja — Business */}
+      {/* NPS por loja — Pro, Business e teste grátis */}
       {!loading && verRelatorioLoja && data?.byStore?.length > 0 && (
         <div id="tour-loja" className="bg-[#151820] border border-white/5 rounded-2xl p-6 mb-6">
           <h3 className="text-sm font-semibold text-slate-300 mb-4">NPS por loja</h3>
@@ -283,13 +316,10 @@ export default function DashboardClient({ profile, lojas, verRelatorioAtendente,
 
       {/* Bloqueios de upgrade */}
       {!loading && !verRelatorioAtendente && (
-        <BloqueioUpgrade titulo="NPS por atendente e comentários" descricao="Disponível nos planos Pro e Business." />
-      )}
-      {!loading && verRelatorioAtendente && !verRelatorioLoja && (
-        <BloqueioUpgrade titulo="NPS por loja" descricao="Disponível no plano Business." />
+        <BloqueioUpgrade titulo="NPS por loja, por atendente e comentários" descricao="Disponível nos planos Pro e Business." />
       )}
 
-      {/* Comentários — Pro e Business */}
+      {/* Comentários — Pro, Business e teste grátis */}
       {!loading && verComentarios && data?.comments?.length > 0 && (
         <div id="tour-comentarios" className="bg-[#151820] border border-white/5 rounded-2xl overflow-hidden mb-6">
           <div className="px-6 py-4 border-b border-white/5">

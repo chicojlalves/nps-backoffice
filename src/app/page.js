@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import {
   BarChart3, QrCode, Users, ShieldCheck,
-  TrendingUp, Star, ArrowRight, Check, Zap, Building2
+  TrendingUp, ArrowRight, Check, Zap, Building2
 } from 'lucide-react'
 import PublicHeader from '@/components/PublicHeader'
 import PublicFooter from '@/components/PublicFooter'
@@ -76,12 +76,10 @@ const planos = [
       'QR Code por loja',
       'KPIs gerais de NPS',
       'Gráfico de evolução',
-    ],
-    nao_inclui: [
-      'NPS por atendente',
+      'NPS por loja e por atendente',
       'Comentários dos clientes',
-      'NPS por loja',
     ],
+    nao_inclui: [],
     destaque: false,
     cta: 'Começar grátis',
   },
@@ -94,13 +92,12 @@ const planos = [
     recursos: [
       'Até 5 lojas',
       'Até 15 usuários',
-      'Tudo do Free',
+      'QR Code por loja',
+      'NPS por loja',
       'NPS por atendente',
       'Comentários dos clientes',
     ],
-    nao_inclui: [
-      'NPS por loja',
-    ],
+    nao_inclui: [],
     destaque: true,
     cta: 'Assinar Pro',
   },
@@ -114,7 +111,6 @@ const planos = [
       'Lojas ilimitadas',
       'Usuários ilimitados',
       'Tudo do Pro',
-      'NPS por loja',
       'Auditoria de ações',
       'Suporte prioritário',
     ],
@@ -167,7 +163,7 @@ export default function LandingPage() {
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
               {[
-                { label: 'NPS Score', valor: '72', cor: 'text-green-400' },
+                { label: 'NPS Score', valor: '56', cor: 'text-green-400' },
                 { label: 'Promotores', valor: '68%', cor: 'text-indigo-400' },
                 { label: 'Neutros', valor: '20%', cor: 'text-yellow-400' },
                 { label: 'Detratores', valor: '12%', cor: 'text-red-400' },
@@ -235,22 +231,6 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* ===== SOCIAL PROOF ===== */}
-      <section className="py-16 px-4 sm:px-6 bg-[#0a0d14]">
-        <div className="max-w-3xl mx-auto text-center">
-          <div className="flex justify-center gap-1 mb-4">
-            {[...Array(5)].map((_, i) => (
-              <Star key={i} size={20} className="text-yellow-400 fill-yellow-400" />
-            ))}
-          </div>
-          <blockquote className="text-lg text-slate-300 italic mb-4">
-            &ldquo;Finalmente consigo ver em tempo real o que os clientes acham de cada loja.
-            O QR Code foi a solução mais simples que encontrei.&rdquo;
-          </blockquote>
-          <p className="text-slate-500 text-sm">Proprietário de rede com 4 lojas</p>
         </div>
       </section>
 
@@ -322,7 +302,7 @@ export default function LandingPage() {
               <thead>
                 <tr className="border-b border-white/10">
                   <th className="text-left text-xs font-medium text-slate-400 px-6 py-4">Recurso</th>
-                  <th className="text-center text-xs font-medium text-slate-400 px-4 py-4">Free</th>
+                  <th className="text-center text-xs font-medium text-slate-400 px-4 py-4">Free (30 dias)</th>
                   <th className="text-center text-xs font-medium text-indigo-400 px-4 py-4">Pro</th>
                   <th className="text-center text-xs font-medium text-amber-400 px-4 py-4">Business</th>
                 </tr>
@@ -334,9 +314,9 @@ export default function LandingPage() {
                   { recurso: 'QR Code por loja',        free: true,  pro: true,  business: true },
                   { recurso: 'KPIs gerais de NPS',      free: true,  pro: true,  business: true },
                   { recurso: 'Gráfico de evolução',     free: true,  pro: true,  business: true },
-                  { recurso: 'NPS por atendente',       free: false, pro: true,  business: true },
-                  { recurso: 'Comentários dos clientes',free: false, pro: true,  business: true },
-                  { recurso: 'NPS por loja',            free: false, pro: false, business: true },
+                  { recurso: 'NPS por atendente',       free: true,  pro: true,  business: true },
+                  { recurso: 'Comentários dos clientes',free: true,  pro: true,  business: true },
+                  { recurso: 'NPS por loja',            free: true,  pro: true,  business: true },
                   { recurso: 'Auditoria de ações',      free: false, pro: false, business: true },
                   { recurso: 'Suporte prioritário',     free: false, pro: false, business: true },
                 ].map((row, i, arr) => (

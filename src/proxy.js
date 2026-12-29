@@ -1,12 +1,13 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
+import { assinaturaValida } from '@/lib/permissions'
+import { rotaProtegida } from '@/lib/rotas'
 
 export async function proxy(request) {
   const { pathname } = request.nextUrl
 
-  // Rotas públicas — deixa passar sempre
-  const publicRoutes = ['/', '/login', '/onboarding', '/pesquisa', '/qrcode', '/planos', '/api/stripe/webhook', '/api/onboarding']
-  if (publicRoutes.some(r => pathname.startsWith(r))) {
+  // Site, pesquisa, login, pagamento e webhook ficam fora do bloqueio
+  if (!rotaProtegida(pathname)) {
     return NextResponse.next({ request })
   }
 
@@ -29,37 +30,34 @@ export async function proxy(request) {
     }
   )
 
+  // APIs recebem JSON; páginas são redirecionadas. Preserva a sessão renovada.
+  function bloquear(destino, status, error) {
+    const resposta = pathname.startsWith('/api/')
+      ? NextResponse.json({ error }, { status })
+      : NextResponse.redirect(new URL(destino, request.url))
+    supabaseResponse.cookies.getAll().forEach(cookie => resposta.cookies.set(cookie))
+    return resposta
+  }
+
   const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return bloquear('/login', 401, 'Não autenticado.')
 
-  // Não autenticado → login
-  if (!user) {
-    return NextResponse.redirect(new URL('/login', request.url))
-  }
-
-  // Logado tentando acessar login → dashboard
-  if (pathname === '/login') {
-    return NextResponse.redirect(new URL('/dashboard', request.url))
-  }
-
-  // Busca status da assinatura
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from('profiles')
-    .select('role, companies(subscription_status)')
+    .select('role, companies(subscription_status, stripe_subscription_id, created_at)')
     .eq('id', user.id)
     .single()
 
-  // Admin nunca é bloqueado
-  if (profile?.role === 'admin') return supabaseResponse
-
-  const status = profile?.companies?.subscription_status
-  const statusesPermitidos = ['active', 'trialing']
-
-  // Sem assinatura válida → página de planos
-  if (!statusesPermitidos.includes(status) && pathname !== '/planos' && pathname !== '/onboarding/loja') {
-    return NextResponse.redirect(new URL('/planos', request.url))
+  // Falha de consulta não deve derrubar quem paga; páginas e APIs validam o perfil de novo
+  if (error) {
+    console.error('Proxy: erro ao buscar assinatura:', error.message)
+    return supabaseResponse
   }
 
-  return supabaseResponse
+  // Admin nunca é bloqueado
+  if (profile.role === 'admin' || assinaturaValida(profile.companies)) return supabaseResponse
+
+  return bloquear('/planos', 402, 'Assinatura inativa. Escolha um plano para continuar.')
 }
 
 export const config = {

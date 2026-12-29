@@ -1,4 +1,5 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/supabase/service'
+import { linkGoogleValido } from '@/lib/contato'
 import PesquisaClient from './PesquisaClient'
 
 export default async function PesquisaPage({ searchParams }) {
@@ -14,20 +15,23 @@ export default async function PesquisaPage({ searchParams }) {
     )
   }
 
-  const supabase = await createClient()
+  // O cliente final é anônimo: o servidor busca só o necessário, sem abrir as tabelas ao público
+  const supabase = createClient()
 
   const [{ data: atendentes }, { data: loja }] = await Promise.all([
     supabase
       .from('profiles')
       .select('id, nome')
       .eq('store_id', store_id)
+      .eq('company_id', company_id)
       .in('role', ['atendente', 'gerente'])
       .order('nome'),
     supabase
       .from('stores')
-      .select('nome')
+      .select('nome, google_review_url, companies(nome)')
       .eq('id', store_id)
-      .single(),
+      .eq('company_id', company_id)
+      .maybeSingle(),
   ])
 
   return (
@@ -36,6 +40,8 @@ export default async function PesquisaPage({ searchParams }) {
       company_id={company_id}
       atendentes={atendentes ?? []}
       store_nome={loja?.nome ?? null}
+      google_url={linkGoogleValido(loja?.google_review_url)}
+      empresa_nome={loja?.companies?.nome ?? null}
     />
   )
 }

@@ -1,10 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
+import { ehDemo } from '@/lib/demo/usuario'
+import { limiteDoPlano } from '@/lib/planos'
 import { getProfile } from '@/lib/auth'
 import { canManageUsers } from '@/lib/permissions'
 import { redirect } from 'next/navigation'
 import UsuariosClient from './UsuariosClient'
-
-const LIMITE_USUARIOS = { free: 3, pro: 15, business: null }
 
 export default async function UsuariosPage() {
   const profile = await getProfile()
@@ -20,9 +20,9 @@ export default async function UsuariosPage() {
   ])
 
   const plano = company?.plan ?? 'free'
-  const limiteUsuarios = profile.role === 'admin' ? null : (plano in LIMITE_USUARIOS ? LIMITE_USUARIOS[plano] : 3)
+  const limiteUsuarios = profile.role === 'admin' ? null : limiteDoPlano(plano, 'usuarios')
   const { data: { user } } = await supabase.auth.getUser()
-  const isDemo = user?.email === 'demo@vozcx.com.br'
+  const isDemo = ehDemo(user)
 
   return (
     <UsuariosClient

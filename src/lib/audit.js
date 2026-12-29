@@ -7,10 +7,11 @@ function getAdmin() {
   )
 }
 
-export async function logAction({ user_id, user_nome, action, table_name, record_id, old_data, new_data }) {
+export async function logAction({ company_id, user_id, user_nome, action, table_name, record_id, old_data, new_data }) {
   try {
     const admin = getAdmin()
     await admin.from('audit_logs').insert({
+      company_id: company_id ?? null,
       user_id,
       user_nome,
       action,

@@ -2,9 +2,8 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
+import { linkGoogleValido } from '@/lib/contato'
 import { Store, Plus, X, QrCode, ExternalLink, Pencil, Trash2, TrendingUp } from 'lucide-react'
-
-const EMPTY = { nome: '', company_id: '' }
 
 export default function LojasClient({ lojas: inicial, empresas, profile, limiteLojas, plano, isDemo = false }) {
   const [lojas, setLojas] = useState(inicial)
@@ -13,7 +12,7 @@ export default function LojasClient({ lojas: inicial, empresas, profile, limiteL
   const [showConfirm, setShowConfirm] = useState(null)
   const [loading, setLoading] = useState(false)
   const [erro, setErro] = useState('')
-  const [form, setForm] = useState({ nome: '', company_id: profile.company_id ?? '' })
+  const [form, setForm] = useState({ nome: '', company_id: profile.company_id ?? '', google_review_url: '' })
 
   function handleChange(e) {
     setForm(f => ({ ...f, [e.target.name]: e.target.value }))
@@ -21,14 +20,14 @@ export default function LojasClient({ lojas: inicial, empresas, profile, limiteL
 
   function openCreate() {
     setEditing(null)
-    setForm({ nome: '', company_id: profile.company_id ?? '' })
+    setForm({ nome: '', company_id: profile.company_id ?? '', google_review_url: '' })
     setErro('')
     setShowForm(true)
   }
 
   function openEdit(loja) {
     setEditing(loja)
-    setForm({ nome: loja.nome, company_id: loja.company_id })
+    setForm({ nome: loja.nome, company_id: loja.company_id, google_review_url: loja.google_review_url ?? '' })
     setErro('')
     setShowForm(true)
   }
@@ -44,6 +43,13 @@ export default function LojasClient({ lojas: inicial, empresas, profile, limiteL
       return
     }
 
+    const linkGoogle = form.google_review_url.trim()
+    if (linkGoogle && !linkGoogleValido(linkGoogle)) {
+      setErro('Use o link de avaliação do Google, começando com https://')
+      return
+    }
+    const dados = { nome: form.nome, company_id: form.company_id, google_review_url: linkGoogle || null }
+
     if (!editing && atingiuLimite) {
       setErro(`Seu plano ${plano} permite no máximo ${limiteLojas} loja${limiteLojas > 1 ? 's' : ''}. Faça upgrade para adicionar mais.`)
       return
@@ -55,7 +61,7 @@ export default function LojasClient({ lojas: inicial, empresas, profile, limiteL
     if (editing) {
       const { data, error } = await supabase
         .from('stores')
-        .update({ nome: form.nome, company_id: form.company_id })
+        .update(dados)
         .eq('id', editing.id)
         .select('*, companies(nome)')
         .single()
@@ -66,12 +72,15 @@ export default function LojasClient({ lojas: inicial, empresas, profile, limiteL
     } else {
       const { data, error } = await supabase
         .from('stores')
-        .insert({ nome: form.nome, company_id: form.company_id })
+        .insert(dados)
         .select('*, companies(nome)')
         .single()
 
       setLoading(false)
-      if (error) { setErro('Erro ao cadastrar loja.'); return }
+      if (error) {
+        setErro(error.message.includes('LIMITE_LOJAS') ? 'Limite de lojas do seu plano atingido. Faça upgrade para adicionar mais.' : 'Erro ao cadastrar loja.')
+        return
+      }
       setLojas(prev => [data, ...prev])
     }
 
@@ -163,6 +172,14 @@ export default function LojasClient({ lojas: inicial, empresas, profile, limiteL
                 <input name="nome" value={form.nome} onChange={handleChange}
                   placeholder="Ex: Unidade Centro"
                   className="bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition" />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="google_review_url" className="text-xs font-medium text-slate-400">Link de avaliação no Google (opcional)</label>
+                <input id="google_review_url" name="google_review_url" type="url" value={form.google_review_url} onChange={handleChange}
+                  placeholder="https://g.page/r/..."
+                  className="bg-[#0f1117] border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition" />
+                <p className="text-xs text-slate-500">Aparece para todos os clientes após a pesquisa, seja qual for a nota.</p>
               </div>
 
               {erro && <p className="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">{erro}</p>}

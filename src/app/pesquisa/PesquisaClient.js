@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { BarChart3, CheckCircle } from 'lucide-react'
+import { normalizarWhatsApp } from '@/lib/contato'
+import { CheckCircle, Store } from 'lucide-react'
 
 const SCORES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
@@ -18,16 +19,12 @@ function scoreColorActive(n) {
   return 'bg-rose-500 border-rose-500 text-white shadow-lg shadow-rose-500/30'
 }
 
-function scoreLabel(n) {
-  if (n >= 9) return { text: 'Promotor', color: 'text-emerald-400' }
-  if (n >= 7) return { text: 'Neutro', color: 'text-amber-400' }
-  return { text: 'Detrator', color: 'text-rose-400' }
-}
-
-export default function PesquisaClient({ store_id, company_id, atendentes, store_nome }) {
+export default function PesquisaClient({ store_id, company_id, atendentes, store_nome, empresa_nome, google_url }) {
   const [score, setScore] = useState(null)
   const [attendant, setAttendant] = useState('')
   const [comment, setComment] = useState('')
+  const [whatsapp, setWhatsapp] = useState('')
+  const [consentimento, setConsentimento] = useState(false)
   const [loading, setLoading] = useState(false)
   const [enviado, setEnviado] = useState(false)
   const [erro, setErro] = useState('')
@@ -36,6 +33,16 @@ export default function PesquisaClient({ store_id, company_id, atendentes, store
     e.preventDefault()
     if (score === null) {
       setErro('Por favor, selecione uma nota.')
+      return
+    }
+
+    const telefone = whatsapp.trim() ? normalizarWhatsApp(whatsapp) : null
+    if (whatsapp.trim() && !telefone) {
+      setErro('Digite o WhatsApp com DDD ou deixe o campo em branco.')
+      return
+    }
+    if (telefone && !consentimento) {
+      setErro('Marque a autorização de contato ou apague o WhatsApp.')
       return
     }
 
@@ -49,6 +56,7 @@ export default function PesquisaClient({ store_id, company_id, atendentes, store
       score,
       attendant: attendant || null,
       comment: comment || null,
+      ...(telefone && { contact_phone: telefone, contact_consent: true }),
     })
 
     setLoading(false)
@@ -75,6 +83,12 @@ export default function PesquisaClient({ store_id, company_id, atendentes, store
               Sua opinião é muito importante para nós.
             </p>
           </div>
+          {google_url && (
+            <a href={google_url} target="_blank" rel="noreferrer"
+              className="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl py-4 text-base transition-colors">
+              Avaliar também no Google
+            </a>
+          )}
         </div>
       </div>
     )
@@ -86,11 +100,11 @@ export default function PesquisaClient({ store_id, company_id, atendentes, store
       <div className="flex flex-col items-center gap-1.5 pt-8 pb-4 px-4">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-            <BarChart3 size={15} className="text-white" />
+            <Store size={15} className="text-white" />
           </div>
-          <span className="font-bold text-white text-lg">VozCX</span>
+          <span className="font-bold text-white text-lg">{empresa_nome ?? store_nome ?? 'Avalie sua experiência'}</span>
         </div>
-        {store_nome && (
+        {empresa_nome && store_nome && (
           <span className="text-xs text-slate-500 tracking-wide">
             Unidade: <span className="text-slate-300 font-medium">{store_nome}</span>
           </span>
@@ -135,8 +149,8 @@ export default function PesquisaClient({ store_id, company_id, atendentes, store
             </div>
 
             {/* Indicador da nota selecionada */}
-            <div className={`text-center text-sm font-semibold mb-6 h-5 transition-all ${score !== null ? scoreLabel(score).color : 'text-transparent'}`}>
-              {score !== null ? `${score} — ${scoreLabel(score).text}` : '.'}
+            <div className={`text-center text-sm font-semibold mb-6 h-5 transition-all ${score !== null ? 'text-slate-300' : 'text-transparent'}`}>
+              {score !== null ? `Sua nota: ${score}` : '.'}
             </div>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -169,6 +183,31 @@ export default function PesquisaClient({ store_id, company_id, atendentes, store
                 />
               </div>
 
+              {/* Contato */}
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="whatsapp" className="text-sm font-medium text-slate-300">Seu WhatsApp <span className="text-slate-500 font-normal">(opcional)</span></label>
+                <input
+                  id="whatsapp"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel-national"
+                  value={whatsapp}
+                  onChange={e => setWhatsapp(e.target.value)}
+                  placeholder="(11) 91234-5678"
+                  className="bg-[#0f1117] border border-white/10 rounded-xl px-4 py-3 text-white placeholder-slate-600 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                />
+                {whatsapp.trim() && (
+                  <label className="flex items-start gap-2.5 text-sm text-slate-400 mt-1">
+                    <input type="checkbox" checked={consentimento} onChange={e => setConsentimento(e.target.checked)}
+                      className="mt-0.5 w-5 h-5 flex-shrink-0 accent-blue-600" />
+                    <span>
+                      Autorizo {empresa_nome ?? 'a loja'} a me chamar no WhatsApp sobre esta avaliação.{' '}
+                      <a href="/politica-de-privacidade" target="_blank" className="underline hover:text-white">Privacidade</a>
+                    </span>
+                  </label>
+                )}
+              </div>
+
               {erro && (
                 <p className="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">
                   {erro}
@@ -184,6 +223,7 @@ export default function PesquisaClient({ store_id, company_id, atendentes, store
               </button>
             </form>
           </div>
+          <p className="text-center text-xs text-slate-600 mt-4">Pesquisa por VozCX</p>
         </div>
       </div>
     </div>

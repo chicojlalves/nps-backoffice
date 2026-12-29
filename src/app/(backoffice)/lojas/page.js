@@ -1,10 +1,10 @@
 import { createClient } from '@/lib/supabase/server'
+import { ehDemo } from '@/lib/demo/usuario'
+import { limiteDoPlano } from '@/lib/planos'
 import { getProfile } from '@/lib/auth'
 import { canManageStores } from '@/lib/permissions'
 import { redirect } from 'next/navigation'
 import LojasClient from './LojasClient'
-
-const LIMITE_PLANO = { free: 1, pro: 5, business: null }
 
 export default async function LojasPage() {
   const profile = await getProfile()
@@ -20,8 +20,8 @@ export default async function LojasPage() {
   ])
 
   const plano = company?.plan ?? 'free'
-  const limiteLojas = profile.role === 'admin' ? null : (plano in LIMITE_PLANO ? LIMITE_PLANO[plano] : 1)
-  const isDemo = user?.email === 'demo@vozcx.com.br'
+  const limiteLojas = profile.role === 'admin' ? null : limiteDoPlano(plano, 'lojas')
+  const isDemo = ehDemo(user)
 
   return (
     <LojasClient

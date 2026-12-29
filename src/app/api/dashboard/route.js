@@ -1,4 +1,12 @@
 import { createClient } from '@/lib/supabase/server'
+import { createClient as createServiceClient } from '@/lib/supabase/service'
+import { buscarTodas } from '@/lib/paginacao'
+import {
+  canViewComentarios, canViewContatos, canViewRelatorioAtendente, canViewRelatorioLoja, planoParaRelatorios,
+} from '@/lib/permissions'
+
+// contact_phone fica de fora: o banco não o entrega ao usuário logado
+const COLUNAS = 'id, created_at, store_id, score, attendant, comment, contact_consent'
 
 export async function GET(request) {
   try {
@@ -6,18 +14,33 @@ export async function GET(request) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return Response.json({ error: 'Não autenticado.' }, { status: 401 })
 
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role, companies(plan, subscription_status, created_at)')
+      .eq('id', user.id)
+      .single()
+    if (!profile) return Response.json({ error: 'Perfil não encontrado.' }, { status: 403 })
+
+    const plano = planoParaRelatorios(profile.companies)
+
     const { searchParams } = new URL(request.url)
     const from = searchParams.get('from')
     const to = searchParams.get('to')
     const store_id = searchParams.get('store')
 
     // Monta query base
-    let query = supabase.from('responses').select('*')
-    if (from) query = query.gte('created_at', from)
-    if (to) query = query.lte('created_at', to + 'T23:59:59')
-    if (store_id && store_id !== '0') query = query.eq('store_id', store_id)
+    function buscarPagina(de, ate) {
+      let query = supabase.from('responses').select(COLUNAS)
+      if (from) query = query.gte('created_at', from)
+      if (to) query = query.lte('created_at', to + 'T23:59:59')
+      if (store_id && store_id !== '0') query = query.eq('store_id', store_id)
+      return query
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(de, ate)
+    }
 
-    const { data: responses, error } = await query.order('created_at', { ascending: true })
+    const { data: responses, error } = await buscarTodas(buscarPagina)
     if (error) return Response.json({ error: error.message }, { status: 500 })
 
     const total = responses.length
@@ -91,12 +114,40 @@ export async function GET(request) {
         comment: r.comment,
       }))
 
+    // Clientes insatisfeitos que autorizaram contato. O RLS já limitou as respostas ao que
+    // o usuário pode ver; a service role só busca o telefone dessas mesmas respostas.
+    const verRecuperar = canViewComentarios(profile.role, plano) && canViewContatos(profile.role)
+    const candidatos = verRecuperar
+      ? responses.filter(r => r.score <= 6 && r.contact_consent).slice(-50).reverse()
+      : []
+    const telefones = {}
+    if (candidatos.length > 0) {
+      const { data: contatos, error: erroContatos } = await createServiceClient()
+        .from('responses')
+        .select('id, contact_phone')
+        .in('id', candidatos.map(r => r.id))
+      if (erroContatos) console.error('Dashboard: erro ao buscar contatos:', erroContatos.message)
+      contatos?.forEach(c => { telefones[c.id] = c.contact_phone })
+    }
+    const recuperar = candidatos
+      .filter(r => telefones[r.id])
+      .map(r => ({
+        id: r.id,
+        timestamp: r.created_at,
+        store: storeNames[r.store_id] ?? '–',
+        attendant: r.attendant ?? '–',
+        score: r.score,
+        comment: r.comment,
+        phone: telefones[r.id],
+      }))
+
     return Response.json({
       summary: { nps, total, promoters, detractors, passives },
-      byAttendant: byAttendantArr,
-      byStore: byStoreArr,
+      byAttendant: canViewRelatorioAtendente(profile.role, plano) ? byAttendantArr : [],
+      byStore: canViewRelatorioLoja(profile.role, plano) ? byStoreArr : [],
       timeseries,
-      comments,
+      comments: canViewComentarios(profile.role, plano) ? comments : [],
+      recuperar,
     })
   } catch (err) {
     return Response.json({ error: err.message }, { status: 500 })

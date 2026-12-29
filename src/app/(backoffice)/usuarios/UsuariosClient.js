@@ -130,7 +130,11 @@ export default function UsuariosClient({ usuarios: inicial, empresas, lojas, pro
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id }),
     })
-    if (!res.ok) { alert('Erro ao excluir usuário.'); return }
+    if (!res.ok) {
+      const json = await res.json().catch(() => ({}))
+      alert(json.error || 'Erro ao excluir usuário.')
+      return
+    }
     setUsuarios(prev => prev.filter(u => u.id !== id))
     setShowConfirm(null)
   }

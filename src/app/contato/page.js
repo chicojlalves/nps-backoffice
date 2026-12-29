@@ -79,6 +79,15 @@ export default function Contato() {
                 </p>
                 <div className="flex flex-col gap-2">
                   <a
+                    href="https://wa.me/5511914191420"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 text-indigo-400 hover:text-indigo-300 text-sm transition"
+                  >
+                    <MessageCircle size={14} />
+                    WhatsApp (11) 91419-1420
+                  </a>
+                  <a
                     href="mailto:contato@vozcx.com.br"
                     className="inline-flex items-center gap-2 text-indigo-400 hover:text-indigo-300 text-sm transition"
                   >
