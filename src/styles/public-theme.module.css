@@ -190,6 +190,7 @@
 .c{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:22px 24px;min-width:0}
 
 .sv{max-width:520px;margin:auto;padding:28px 18px 40px}
+.sv .br{justify-content:center;margin-bottom:20px}
 .sv .c{padding:28px 26px;border-radius:20px}
 .sv h1{margin-bottom:8px}
 .sv .btnS{width:100%;min-height:54px}
