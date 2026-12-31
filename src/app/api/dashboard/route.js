@@ -4,6 +4,8 @@ import { buscarTodas } from '@/lib/paginacao'
 import {
   canViewComentarios, canViewContatos, canViewRelatorioAtendente, canViewRelatorioLoja, planoParaRelatorios,
 } from '@/lib/permissions'
+import { calcularNps } from '@/lib/nps'
+import { diaBrasilia, inicioDoDiaBrasiliaUTC, fimDoDiaBrasiliaUTC } from '@/lib/fusoHorario'
 
 // contact_phone fica de fora: o banco não o entrega ao usuário logado
 const COLUNAS = 'id, created_at, store_id, score, attendant, comment, contact_consent'
@@ -31,8 +33,8 @@ export async function GET(request) {
     // Monta query base
     function buscarPagina(de, ate) {
       let query = supabase.from('responses').select(COLUNAS)
-      if (from) query = query.gte('created_at', from)
-      if (to) query = query.lte('created_at', to + 'T23:59:59')
+      if (from) query = query.gte('created_at', inicioDoDiaBrasiliaUTC(from).toISOString())
+      if (to) query = query.lte('created_at', fimDoDiaBrasiliaUTC(to).toISOString())
       if (store_id && store_id !== '0') query = query.eq('store_id', store_id)
       return query
         .order('created_at', { ascending: true })
@@ -47,7 +49,7 @@ export async function GET(request) {
     const promoters = responses.filter(r => r.score >= 9).length
     const detractors = responses.filter(r => r.score <= 6).length
     const passives = total - promoters - detractors
-    const nps = total === 0 ? 0 : Math.round(((promoters - detractors) / total) * 100)
+    const nps = calcularNps({ promoters, detractors, total })
 
     // NPS por atendente
     const byAttendant = {}
@@ -60,14 +62,15 @@ export async function GET(request) {
     })
     const byAttendantArr = Object.entries(byAttendant).map(([name, v]) => ({
       attendant: name,
-      nps: Math.round(((v.promoters - v.detractors) / v.total) * 100),
+      nps: calcularNps(v),
       total: v.total,
     })).sort((a, b) => b.nps - a.nps)
 
-    // Timeseries — agrupa por dia
+    // Timeseries — agrupa por dia de calendário em Brasília (não UTC: uma resposta às 21h-23h59
+    // de Brasília já é 00h-02h59 UTC do dia seguinte, e ainda precisa cair no dia de Brasília certo)
     const byDay = {}
     responses.forEach(r => {
-      const day = r.created_at.slice(0, 10)
+      const day = diaBrasilia(r.created_at)
       if (!byDay[day]) byDay[day] = { promoters: 0, detractors: 0, total: 0 }
       byDay[day].total++
       if (r.score >= 9) byDay[day].promoters++
@@ -75,7 +78,7 @@ export async function GET(request) {
     })
     const timeseries = Object.entries(byDay).map(([date, v]) => ({
       date,
-      nps: Math.round(((v.promoters - v.detractors) / v.total) * 100),
+      nps: calcularNps(v),
     }))
 
     // NPS por loja
@@ -98,7 +101,7 @@ export async function GET(request) {
 
     const byStoreArr = Object.entries(byStore).map(([id, v]) => ({
       store: storeNames[id] ?? id,
-      nps: Math.round(((v.promoters - v.detractors) / v.total) * 100),
+      nps: calcularNps(v),
       total: v.total,
     })).sort((a, b) => b.nps - a.nps)
 
