@@ -167,16 +167,17 @@ export default function PesquisaClient({ store_id, company_id, atendentes, store
                 onChange={e => setWhatsapp(e.target.value)}
                 placeholder="(11) 91234-5678"
               />
-              {whatsapp.trim() && (
-                <label className={styles.ck} style={{ marginTop: 10 }}>
-                  <input type="checkbox" checked={consentimento} onChange={e => setConsentimento(e.target.checked)} />
-                  <span>
-                    Autorizo {empresa_nome ?? 'a loja'} a me chamar no WhatsApp sobre esta avaliação.{' '}
-                    <a href="/politica-de-privacidade" target="_blank">Privacidade</a>
-                  </span>
-                </label>
-              )}
             </div>
+
+            {whatsapp.trim() && (
+              <label className={styles.ck}>
+                <input type="checkbox" checked={consentimento} onChange={e => setConsentimento(e.target.checked)} />
+                <span>
+                  Autorizo {empresa_nome ? `a empresa ${empresa_nome}` : 'a loja'} a me chamar no WhatsApp sobre esta avaliação.{' '}
+                  <a href="/politica-de-privacidade" target="_blank">Privacidade</a>
+                </span>
+              </label>
+            )}
 
             {erro && (
               <p style={{ color: 'var(--bad)', background: '#f8e9e7', border: '1.5px solid var(--bad)', borderRadius: 10, padding: '12px 14px', marginBottom: 18, fontSize: '.92rem' }}>

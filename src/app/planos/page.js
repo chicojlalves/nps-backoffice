@@ -82,7 +82,7 @@ export default function PlanosPage() {
   }
 
   return (
-    <div className={THEME} style={{ background: 'var(--bg)', minHeight: '100vh', padding: '64px 16px' }}>
+    <div className={`${THEME} ${styles.plp}`} style={{ background: 'var(--bg)', minHeight: '100vh', padding: '64px 16px' }}>
       <div className={styles.w} style={{ textAlign: 'center' }}>
         <h1 style={{ fontSize: 'clamp(2rem,4vw,2.8rem)', fontWeight: 800 }}>Escolha seu plano</h1>
         <p style={{ color: 'var(--muted)', fontSize: '1.1rem', marginTop: 10 }}>
