@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { headers } from 'next/headers'
 import QrCodeClient from './QrCodeClient'
+import styles from '@/styles/public-theme.module.css'
+import { bricolageGrotesque, instrumentSans } from '@/lib/publicFonts'
 
 export default async function QrCodePage({ searchParams }) {
   const params = await searchParams
@@ -9,8 +11,8 @@ export default async function QrCodePage({ searchParams }) {
 
   if (!store_id || !company_id) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0f1117]">
-        <p className="text-slate-500 text-sm">Link inválido.</p>
+      <div className={`${styles.theme} ${bricolageGrotesque.variable} ${instrumentSans.variable}`} style={{ background: 'var(--bg)', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <p className={styles.mut}>Link inválido.</p>
       </div>
     )
   }

@@ -1,6 +1,8 @@
 import { createClient } from '@/lib/supabase/service'
 import { linkGoogleValido } from '@/lib/contato'
 import PesquisaClient from './PesquisaClient'
+import styles from '@/styles/public-theme.module.css'
+import { bricolageGrotesque, instrumentSans } from '@/lib/publicFonts'
 
 export default async function PesquisaPage({ searchParams }) {
   const params = await searchParams
@@ -9,8 +11,8 @@ export default async function PesquisaPage({ searchParams }) {
 
   if (!store_id || !company_id) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0f1117]">
-        <p className="text-slate-500 text-sm">Link inválido. Solicite um novo QR Code.</p>
+      <div className={`${styles.theme} ${bricolageGrotesque.variable} ${instrumentSans.variable}`} style={{ background: 'var(--bg)', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <p className={styles.mut}>Link inválido. Solicite um novo QR Code.</p>
       </div>
     )
   }

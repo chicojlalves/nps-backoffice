@@ -1,7 +1,7 @@
 /* Tema público VozCX — fiel a vozcx-home-referencia.html (fontes via next/font, sem @font-face embutido) */
 
 .theme{
-  --blue:#0E4C92;--deep:#0b2545;--yellow:#FFCB3D;--sky:#dfeaf7;--paper:#fff;--ink:#10203a;--muted:#536179;--line:#d5deea;--bad:#c23b32;--mid:#a9761b;--good:#0c7a5f;
+  --blue:#0E4C92;--deep:#0b2545;--yellow:#FFCB3D;--sky:#dfeaf7;--paper:#fff;--ink:#10203a;--muted:#536179;--line:#d5deea;--bad:#c23b32;--mid:#a9761b;--good:#0c7a5f;--bg:#f3f6fb;--ctl:#8495ad;
   --d:var(--font-public-display),sans-serif;--b:var(--font-public-body),sans-serif;
   box-sizing:border-box;margin:0;
   font:400 17px/1.55 var(--b);color:var(--ink);background:var(--paper);
@@ -164,6 +164,64 @@
 .siteFooter{background:var(--deep);color:#c6d5e8;padding:40px 0;font-size:.95rem}
 .siteFooter .w{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .footerNav{display:flex;height:auto;gap:24px;flex-wrap:wrap;justify-content:flex-start}
+
+/* ===== telas internas — Etapa 1: pesquisa, agradecimento e QR Code ===== */
+/* Nomes próprios para não colidir com classes já usadas na home: .btnS (não .btn, que já é o
+   CTA grande do site público), .ob (não .o, que na home é o contorno branco do hero), .campo
+   (não .fld, que na home é o preview decorativo do mockup de telefone), .notas (não .sc, que
+   na home é o grid decorativo do mockup), .av/.co (novos, reaproveitam .br já existente). */
+.btnS{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;font-weight:650;white-space:nowrap;cursor:pointer;font:inherit}
+.btnS.b{background:var(--blue);color:#fff}
+.btnS.ob{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btnS.wa{background:#fff;border:1.5px solid var(--good);color:var(--good)}
+.btnS.ic{width:44px;padding:0}
+.btnS:disabled{opacity:.5;cursor:not-allowed}
+
+.campo label{display:block;font-weight:600;margin-bottom:6px}
+.campo input,.campo textarea,.campo select{width:100%;min-height:48px;border:1.5px solid var(--ctl);border-radius:10px;padding:0 14px;background:#fff;font:inherit;color:inherit}
+.campo textarea{padding:12px 14px;min-height:96px;display:block;resize:vertical}
+.campo{margin-bottom:18px}
+.campo ::placeholder{color:#66748a}
+
+.av{flex:none;width:40px;height:40px;border-radius:11px;background:var(--yellow);color:var(--deep);font:800 .95rem/40px var(--d);text-align:center}
+.co{background:#ff8a5c}
+.mut{color:var(--muted)}
+
+.c{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:22px 24px;min-width:0}
+
+.sv{max-width:520px;margin:auto;padding:28px 18px 40px}
+.sv .c{padding:28px 26px;border-radius:20px}
+.sv h1{margin-bottom:8px}
+.sv .btnS{width:100%;min-height:54px}
+
+.notas{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:22px 0 8px}
+.notas button{min-height:50px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-weight:650;font-size:1.1rem;cursor:pointer;font:inherit;color:inherit}
+.notas button:hover{border-color:var(--blue)}
+.notas button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.ends{display:flex;justify-content:space-between;margin-bottom:24px}
+.ck{display:flex;gap:11px;margin:-4px 0 20px;font-size:.94rem;line-height:1.4}
+.ck input{width:22px;height:22px;flex:none;accent-color:var(--blue);margin-top:2px}
+.ck a{text-decoration:underline}
+.ft{text-align:center;margin-top:18px}
+
+.qr{max-width:860px;margin:auto;padding:40px 24px;display:grid;grid-template-columns:1fr 280px;gap:40px;align-items:center}
+.pt{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:36px 44px;text-align:center}
+.pt h1{font-size:2.6rem;font-weight:800;margin:20px 0 24px}
+.qa .btnS{width:100%;margin-top:10px}
+.qa p{color:var(--muted);margin:8px 0 18px}
+
+@media(max-width:1040px){
+  .qr{grid-template-columns:1fr;padding:20px 16px}
+  .pt{padding:28px 20px}
+  .pt h1{font-size:2rem}
+}
+@media(max-width:560px){
+  .sv .c{padding:24px 18px}
+}
+@media print{
+  .qa{display:none}
+}
 
 @media(prefers-reduced-motion:no-preference){
   .btn{transition:transform .15s}
