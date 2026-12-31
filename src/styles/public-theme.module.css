@@ -174,7 +174,7 @@
    CTA grande do site público), .ob (não .o, que na home é o contorno branco do hero), .campo
    (não .fld, que na home é o preview decorativo do mockup de telefone), .notas (não .sc, que
    na home é o grid decorativo do mockup), .av/.co (novos, reaproveitam .br já existente). */
-.btnS{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;font-weight:650;white-space:nowrap;cursor:pointer;font:inherit}
+.btnS{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:0;font:inherit;font-weight:650;white-space:nowrap;cursor:pointer}
 .btnS.b{background:var(--blue);color:#fff}
 .btnS.ob{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
 .btnS.wa{background:#fff;border:1.5px solid var(--good);color:var(--good)}
@@ -204,7 +204,7 @@
 .sv .btnS{width:100%;min-height:54px}
 
 .notas{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:22px 0 8px}
-.notas button{min-height:50px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-weight:650;font-size:1.1rem;cursor:pointer;font:inherit;color:inherit}
+.notas button{min-height:50px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font:inherit;color:inherit;font-weight:650;font-size:1.1rem;cursor:pointer}
 .notas button:hover{border-color:var(--blue)}
 .notas button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 
@@ -245,7 +245,7 @@
 .app{display:grid;grid-template-columns:232px 1fr;min-height:100vh;background:var(--bg)}
 .side{background:var(--blue);color:#fff;padding:24px 14px;display:flex;flex-direction:column;gap:6px}
 .sideLogo{height:30px;align-self:flex-start;margin:0 10px 26px;display:block}
-.navLink{display:flex;gap:12px;align-items:center;min-height:46px;padding:0 12px;border-radius:10px;font-weight:600;color:#fff;background:none;border:0;font:inherit;text-align:left;width:100%;cursor:pointer}
+.navLink{display:flex;gap:12px;align-items:center;min-height:46px;padding:0 12px;border-radius:10px;color:#fff;background:none;border:0;font:inherit;font-weight:600;text-align:left;width:100%;cursor:pointer}
 .navLink:hover{background:#ffffff1a}
 .navLink.on{background:#fff;color:var(--blue)}
 .me{margin-top:auto;line-height:1.25}
