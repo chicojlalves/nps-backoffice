@@ -11,6 +11,9 @@ export const metadata = {
   description: 'Plataforma de NPS para redes de lojas e franquias. Colete avaliações via QR Code e transforme o feedback dos clientes em decisões inteligentes.',
 }
 
+// Logo da empresa ainda não aparece na pesquisa nem no dashboard reais — seção "marca" oculta até existir.
+const MARCA_DISPONIVEL = false
+
 const clientesParaRecuperar = [
   { nota: 3, comentario: 'Esperei muito tempo para ser atendido.', local: 'Centro, com Daniel' },
   { nota: 5, comentario: 'Não tinha o meu tamanho e ninguém ofereceu buscar em outra loja.', local: 'Shopping, com Camila' },
@@ -204,7 +207,10 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ===== MARCA ===== */}
+        {/* ===== MARCA =====
+            Oculta: o logo enviado pela empresa ainda não aparece na pesquisa nem no dashboard reais.
+            Reative (remova a condição abaixo) quando o upload de logo existir nos dois lugares. */}
+        {MARCA_DISPONIVEL && (
         <section className={styles.sec} id="marca">
           <div className={styles.w}>
             <div className={styles.mt}>
@@ -282,6 +288,7 @@ export default function LandingPage() {
             <p className={`${styles.ex} ${styles.mx}`}>Exemplos ilustrativos</p>
           </div>
         </section>
+        )}
 
         {/* ===== AVISO POR E-MAIL ===== */}
         <section className={styles.mail}>
