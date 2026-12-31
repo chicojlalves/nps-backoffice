@@ -1,7 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import styles from '@/styles/public-theme.module.css'
+import { bricolageGrotesque, instrumentSans } from '@/lib/publicFonts'
+
+const THEME = `${styles.theme} ${bricolageGrotesque.variable} ${instrumentSans.variable}`
 
 const planos = [
   {
@@ -56,7 +59,6 @@ const planos = [
 
 export default function PlanosPage() {
   const [loading, setLoading] = useState(null)
-  const router = useRouter()
 
   async function handleAssinar(planKey) {
     setLoading(planKey)
@@ -80,77 +82,44 @@ export default function PlanosPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0f1117] flex flex-col items-center justify-center px-4 py-16">
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-bold text-white mb-3">Escolha seu plano</h1>
-        <p className="text-gray-400 text-lg">
+    <div className={THEME} style={{ background: 'var(--bg)', minHeight: '100vh', padding: '64px 16px' }}>
+      <div className={styles.w} style={{ textAlign: 'center' }}>
+        <h1 style={{ fontSize: 'clamp(2rem,4vw,2.8rem)', fontWeight: 800 }}>Escolha seu plano</h1>
+        <p style={{ color: 'var(--muted)', fontSize: '1.1rem', marginTop: 10 }}>
           Comece grátis e escale conforme seu negócio cresce.
         </p>
-      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-5xl">
-        {planos.map((plano) => (
-          <div
-            key={plano.key}
-            className={`relative rounded-2xl p-8 flex flex-col ${
-              plano.destaque
-                ? 'bg-indigo-600 ring-2 ring-indigo-400'
-                : 'bg-[#1a1d27] ring-1 ring-white/10'
-            }`}
-          >
-            {plano.destaque && (
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-400 text-white text-xs font-semibold px-3 py-1 rounded-full">
-                Recomendado
-              </span>
-            )}
-
-            <div className="mb-6">
-              <h2 className={`text-xl font-bold mb-1 ${plano.destaque ? 'text-white' : 'text-white'}`}>
-                {plano.nome}
-              </h2>
-              <p className={`text-sm mb-4 ${plano.destaque ? 'text-indigo-200' : 'text-gray-400'}`}>
-                {plano.descricao}
-              </p>
-              <div className="flex items-end gap-1">
-                <span className={`text-4xl font-bold ${plano.destaque ? 'text-white' : 'text-white'}`}>
-                  {plano.preco}
-                </span>
-                <span className={`text-sm mb-1 ${plano.destaque ? 'text-indigo-200' : 'text-gray-400'}`}>
-                  {plano.periodo}
-                </span>
+        <div className={styles.pl} style={{ marginTop: 48, textAlign: 'left' }}>
+          {planos.map(plano => (
+            <div key={plano.key} className={`${styles.p} ${plano.destaque ? styles.m : ''}`}>
+              <h3>{plano.nome}</h3>
+              <div className={styles.num}>
+                {plano.preco}
+                {plano.periodo.startsWith('/') && <small> {plano.periodo}</small>}
               </div>
+              <p>{plano.periodo.startsWith('/') ? plano.descricao : `${plano.periodo} — ${plano.descricao}`}</p>
+              <ul>
+                {plano.recursos.map(r => <li key={r}>{r}</li>)}
+              </ul>
+              <button
+                type="button"
+                onClick={() => handleAssinar(plano.key)}
+                disabled={loading === plano.key}
+                className={`${styles.btn} ${plano.destaque ? styles.y : styles.g}`}
+              >
+                {loading === plano.key ? 'Aguarde...' : plano.cta}
+              </button>
             </div>
+          ))}
+        </div>
 
-            <ul className="flex-1 space-y-3 mb-8">
-              {plano.recursos.map((r) => (
-                <li key={r} className="flex items-center gap-2">
-                  <span className={`text-lg ${plano.destaque ? 'text-indigo-200' : 'text-indigo-400'}`}>✓</span>
-                  <span className={`text-sm ${plano.destaque ? 'text-indigo-100' : 'text-gray-300'}`}>{r}</span>
-                </li>
-              ))}
-            </ul>
-
-            <button
-              onClick={() => handleAssinar(plano.key)}
-              disabled={loading === plano.key}
-              className={`w-full py-3 rounded-xl font-semibold text-sm transition cursor-pointer ${
-                plano.destaque
-                  ? 'bg-white text-indigo-600 hover:bg-indigo-50'
-                  : 'bg-indigo-600 text-white hover:bg-indigo-500'
-              } disabled:opacity-50`}
-            >
-              {loading === plano.key ? 'Aguarde...' : plano.cta}
-            </button>
-          </div>
-        ))}
+        <p style={{ color: 'var(--muted)', marginTop: 40 }}>
+          Dúvidas? Entre em contato:{' '}
+          <a href="mailto:suporte@vozcx.com.br" style={{ color: 'var(--blue)', fontWeight: 600, textDecoration: 'underline' }}>
+            suporte@vozcx.com.br
+          </a>
+        </p>
       </div>
-
-      <p className="text-gray-500 text-sm mt-10">
-        Dúvidas? Entre em contato:{' '}
-        <a href="mailto:suporte@vozcx.com.br" className="text-indigo-400 hover:underline">
-          suporte@vozcx.com.br
-        </a>
-      </p>
     </div>
   )
 }

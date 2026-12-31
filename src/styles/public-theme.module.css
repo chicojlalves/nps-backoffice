@@ -363,6 +363,35 @@
   .us .ac{grid-column:auto}
 }
 
+/* ===== telas internas — Etapa 4: login, onboarding e /planos =====
+   .lg já existe na home (selo 44×44 da seção "marca") — a tela cheia de
+   login/cadastro usa .lgPage/.lgL/.lgR */
+.lgPage{display:grid;grid-template-columns:1.1fr .9fr;min-height:100vh;background:#fff}
+.lgL{background:var(--blue);color:#fff;padding:44px 56px;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.lgL img{height:36px;align-self:flex-start}
+.lgL h1{font-size:clamp(2.6rem,5vw,4.4rem);font-weight:800;line-height:.97;letter-spacing:-.045em;max-width:8em}
+.lgL p{font-size:1.12rem;color:#e2ecf8;margin-top:20px;max-width:27em}
+.lgR{display:grid;place-items:center;padding:40px 24px}
+.fm{width:min(400px,100%)}
+.fm h1{margin-bottom:6px}
+.fm>p{color:var(--muted);margin-bottom:28px}
+.fm .btnS{width:100%;min-height:52px}
+
+.stp{display:flex;gap:8px;margin-bottom:30px;list-style:none;padding:0}
+.stp li{flex:1;border-top:4px solid var(--line);padding-top:9px;font-size:.9rem;color:var(--muted)}
+.stp .on{border-color:var(--blue);color:var(--ink);font-weight:650}
+
+@media(max-width:1040px){
+  .lgPage{grid-template-columns:1fr}
+  .lgL{padding:28px 24px;gap:28px}
+  .lgL h1{font-size:2.5rem}
+}
+@media(max-width:760px){
+  .lgPage{min-height:0}
+  .lgL p{display:none}
+  .lgL h1{font-size:2.1rem}
+}
+
 @media(prefers-reduced-motion:no-preference){
   .btn{transition:transform .15s}
   .btn:hover{transform:translateY(-2px)}

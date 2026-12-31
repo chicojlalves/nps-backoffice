@@ -3,7 +3,11 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { BarChart3, Store, QrCode, ArrowRight, Check } from 'lucide-react'
+import { Store, QrCode, ArrowRight, Check } from 'lucide-react'
+import styles from '@/styles/public-theme.module.css'
+import { bricolageGrotesque, instrumentSans } from '@/lib/publicFonts'
+
+const THEME = `${styles.theme} ${bricolageGrotesque.variable} ${instrumentSans.variable}`
 
 export default function OnboardingLojaPage() {
   const router = useRouter()
@@ -63,124 +67,90 @@ export default function OnboardingLojaPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0f1117] flex items-center justify-center px-4">
-      <div className="w-full max-w-md">
-
-        {/* Logo */}
-        <div className="flex items-center justify-center gap-3 mb-8">
-          <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center">
-            <BarChart3 size={20} className="text-white" />
+    <div className={THEME}>
+      <div className={styles.lgPage}>
+        {/* Painel esquerdo decorativo */}
+        <div className={styles.lgL}>
+          <img src="/vozcx-logo-branco.svg" alt="VozCX" />
+          <div>
+            <h1>Falta só a primeira loja</h1>
+            <p>Depois de criar, você já pode imprimir o QR Code e começar a ouvir seus clientes.</p>
           </div>
-          <span className="text-xl font-bold text-white">VozCX</span>
+          <small style={{ color: '#dbe7f5' }}>© {new Date().getFullYear()} VozCX</small>
         </div>
 
-        {/* Card */}
-        <div className="bg-[#1a1d27] rounded-2xl p-8 ring-1 ring-white/10">
+        {/* Formulário */}
+        <div className={styles.lgR}>
+          <div className={styles.fm}>
+            <ol className={styles.stp}>
+              <li>1. Sua conta</li>
+              <li>2. Plano</li>
+              <li className={styles.on} aria-current="step">3. Primeira loja</li>
+            </ol>
 
-          {/* Steps */}
-          <div className="flex items-center gap-2 mb-6">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-indigo-600/30 border border-indigo-600 flex items-center justify-center">
-                <Check size={14} className="text-indigo-400" />
-              </div>
-              <span className="text-xs text-indigo-400">Conta</span>
-            </div>
-            <div className="flex-1 h-px bg-indigo-600/40" />
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-indigo-600/30 border border-indigo-600 flex items-center justify-center">
-                <Check size={14} className="text-indigo-400" />
-              </div>
-              <span className="text-xs text-indigo-400">Plano</span>
-            </div>
-            <div className="flex-1 h-px bg-indigo-600/40" />
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-full bg-indigo-600 flex items-center justify-center text-xs font-bold text-white">3</div>
-              <span className="text-xs font-medium text-indigo-400">Primeira loja</span>
-            </div>
-          </div>
+            {!lojaCriada ? (
+              <>
+                <h1>Crie sua primeira loja</h1>
+                <p>Você poderá adicionar mais depois.</p>
 
-          {!lojaCriada ? (
-            <>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-indigo-600/20 rounded-xl flex items-center justify-center">
-                  <Store size={20} className="text-indigo-400" />
-                </div>
-                <div>
-                  <h1 className="text-lg font-bold text-white">Crie sua primeira loja</h1>
-                  <p className="text-slate-400 text-xs">Você poderá adicionar mais depois.</p>
-                </div>
-              </div>
+                <form onSubmit={handleSubmit}>
+                  <div className={styles.campo}>
+                    <label>Nome da loja</label>
+                    <input
+                      type="text"
+                      value={nomeLoja}
+                      onChange={e => { setNomeLoja(e.target.value); setErro('') }}
+                      placeholder="Ex: Loja Centro, Unidade SP, Filial 01"
+                      required
+                    />
+                  </div>
 
-              <form onSubmit={handleSubmit} className="flex flex-col gap-4 mt-6">
-                <div>
-                  <label className="block text-xs font-medium text-slate-400 mb-1.5">
-                    Nome da loja
-                  </label>
-                  <input
-                    type="text"
-                    value={nomeLoja}
-                    onChange={e => { setNomeLoja(e.target.value); setErro('') }}
-                    placeholder="Ex: Loja Centro, Unidade SP, Filial 01"
-                    required
-                    className="w-full bg-[#0f1117] border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  />
-                </div>
-
-                {erro && (
-                  <p className="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-lg px-3 py-2">
-                    {erro}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg text-sm transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
-                >
-                  {loading ? 'Criando...' : (
-                    <>Criar loja e gerar QR Code <ArrowRight size={16} /></>
+                  {erro && (
+                    <p style={{ color: 'var(--bad)', background: '#f8e9e7', borderRadius: 10, padding: '12px 14px', marginBottom: 18 }}>
+                      {erro}
+                    </p>
                   )}
+
+                  <button type="submit" disabled={loading} className={`${styles.btnS} ${styles.b}`} style={{ gap: 8 }}>
+                    {loading ? 'Criando...' : (
+                      <>Criar loja e gerar QR Code <ArrowRight size={16} /></>
+                    )}
+                  </button>
+                </form>
+              </>
+            ) : (
+              <>
+                <div style={{ textAlign: 'center', marginBottom: 24 }}>
+                  <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#e3f3ee', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
+                    <Check size={24} style={{ color: 'var(--good)' }} />
+                  </div>
+                  <h1>Tudo pronto!</h1>
+                  <p>Loja <b style={{ color: 'var(--ink)' }}>{lojaCriada.nome}</b> criada com sucesso.</p>
+                </div>
+
+                <div className={styles.c} style={{ marginBottom: 16 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+                    <QrCode size={16} />
+                    <small style={{ fontWeight: 600 }}>Link da pesquisa</small>
+                  </div>
+                  <p style={{ fontSize: '.8rem', color: 'var(--muted)', wordBreak: 'break-all', marginBottom: 12 }}>{qrUrl}</p>
+                  <a
+                    href={`/qrcode?store=${lojaCriada.id}&company=${lojaCriada.company_id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${styles.btnS} ${styles.ob}`}
+                    style={{ width: '100%' }}
+                  >
+                    <QrCode size={15} /> Ver e imprimir QR Code
+                  </a>
+                </div>
+
+                <button type="button" onClick={irParaDashboard} className={`${styles.btnS} ${styles.b}`} style={{ gap: 8 }}>
+                  Ir para o dashboard <ArrowRight size={16} />
                 </button>
-              </form>
-            </>
-          ) : (
-            <>
-              {/* Loja criada com sucesso */}
-              <div className="text-center mb-6">
-                <div className="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Check size={24} className="text-green-400" />
-                </div>
-                <h1 className="text-lg font-bold text-white mb-1">Tudo pronto! 🎉</h1>
-                <p className="text-slate-400 text-sm">
-                  Loja <span className="text-white font-medium">{lojaCriada.nome}</span> criada com sucesso.
-                </p>
-              </div>
-
-              {/* QR Code */}
-              <div className="bg-[#0f1117] rounded-xl p-4 mb-4 border border-white/10">
-                <div className="flex items-center gap-2 mb-3">
-                  <QrCode size={16} className="text-indigo-400" />
-                  <span className="text-xs font-medium text-slate-300">Link da pesquisa</span>
-                </div>
-                <p className="text-xs text-slate-500 break-all mb-3">{qrUrl}</p>
-                <a
-                  href={`/qrcode?store=${lojaCriada.id}&company=${lojaCriada.company_id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 border border-indigo-600/30 font-medium py-2 rounded-lg text-sm transition flex items-center justify-center gap-2"
-                >
-                  <QrCode size={15} /> Ver e imprimir QR Code
-                </a>
-              </div>
-
-              <button
-                onClick={irParaDashboard}
-                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-2.5 rounded-lg text-sm transition cursor-pointer flex items-center justify-center gap-2"
-              >
-                Ir para o dashboard <ArrowRight size={16} />
-              </button>
-            </>
-          )}
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>
