@@ -1,36 +1,35 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { TrendingUp, Users, ThumbsUp, ThumbsDown, RefreshCw, MessageCircle } from 'lucide-react'
-import { LineChart, BarChart, DonutChart } from '@/components/Charts'
+import { RefreshCw, MessageCircle } from 'lucide-react'
+import { LineChart } from '@/components/Charts'
 import DemoTour from '@/components/DemoTour'
+import { iniciais } from '@/lib/iniciais'
+import { diaBrasilia, FUSO_BRASILIA } from '@/lib/fusoHorario'
+import styles from '@/styles/public-theme.module.css'
 
 function BloqueioUpgrade({ titulo, descricao }) {
   return (
-    <div className="bg-[#151820] border border-white/5 rounded-2xl p-6 mb-6 flex items-center justify-between">
+    <div className={styles.c} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, marginBottom: 16 }}>
       <div>
-        <p className="text-sm font-semibold text-slate-300 mb-1">{titulo}</p>
-        <p className="text-xs text-slate-500">{descricao}</p>
+        <p style={{ fontWeight: 600, marginBottom: 4 }}>{titulo}</p>
+        <p style={{ color: 'var(--muted)', fontSize: '.85rem' }}>{descricao}</p>
       </div>
-      <a href="/planos"
-        className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition flex-shrink-0 ml-4">
+      <a href="/planos" className={`${styles.btnS} ${styles.b}`} style={{ flexShrink: 0 }}>
         Fazer upgrade
       </a>
     </div>
   )
 }
 
-const scoreClass = {
-  promotor: 'text-emerald-400',
-  neutro: 'text-amber-400',
-  detrator: 'text-rose-400',
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+function formatarDiaCurto(diaYYYYMMDD) {
+  const [, m, d] = diaYYYYMMDD.split('-')
+  return `${Number(d)} ${MESES[Number(m) - 1]}`
 }
 
-function npsColor(nps) {
-  if (nps >= 75) return 'text-emerald-400'
-  if (nps >= 50) return 'text-blue-400'
-  if (nps >= 0) return 'text-amber-400'
-  return 'text-rose-400'
+function formatarDataHora(timestamp) {
+  return new Date(timestamp).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: FUSO_BRASILIA })
 }
 
 const PRESETS = [
@@ -41,11 +40,44 @@ const PRESETS = [
 ]
 
 function dateAgo(days) {
-  return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
+  return diaBrasilia(new Date(new Date() - days * 24 * 60 * 60 * 1000))
 }
 
-export default function DashboardClient({ profile, lojas, verRelatorioAtendente, verRelatorioLoja, verComentarios, plan, isDemo = false }) {
-  const today = new Date().toISOString().slice(0, 10)
+function textoFraseTopo(totalRecuperar, byStore) {
+  if (totalRecuperar === 0) {
+    return { titulo: 'Nenhum cliente esperando contato', subtitulo: 'Sem notas baixas com contato autorizado no período.' }
+  }
+  const titulo = totalRecuperar === 1 ? '1 cliente espera um contato seu' : `${totalRecuperar} clientes esperam um contato seu`
+  if (byStore && byStore.length > 1) {
+    const pior = Math.min(...byStore.map(l => l.nps))
+    const piores = byStore.filter(l => l.nps === pior).map(l => l.store)
+    const verbo = piores.length > 1 ? 'têm' : 'tem'
+    return { titulo, subtitulo: `${piores.join(' e ')} ${verbo} o menor NPS do período.` }
+  }
+  return { titulo, subtitulo: 'Veja quem está esperando contato abaixo.' }
+}
+
+function BarraDivergente({ label, nps, total }) {
+  const poucas = total < 10
+  const largura = Math.min(Math.abs(nps), 100) / 2
+  return (
+    <div className={`${styles.barDiv}${poucas ? ` ${styles.barLowDiv}` : ''}`}>
+      <span>
+        {label}
+        <small>{total} resposta{total === 1 ? '' : 's'}{poucas ? ' (poucas)' : ''}</small>
+      </span>
+      <div className={styles.trDiv}>
+        <i className={nps < 0 ? styles.ng : undefined} style={{ width: `${largura}%` }} />
+      </div>
+      <span className={`${styles.num}${nps < 0 ? ` ${styles.ng}` : ''}`}>
+        {nps < 0 ? `−${-nps}` : nps}
+      </span>
+    </div>
+  )
+}
+
+export default function DashboardClient({ profile, lojas, verRelatorioAtendente, verRelatorioLoja, verComentarios, verRecuperar, plan, isDemo = false }) {
+  const today = diaBrasilia(new Date())
 
   const [from, setFrom] = useState(dateAgo(6))
   const [to, setTo] = useState(today)
@@ -76,7 +108,7 @@ export default function DashboardClient({ profile, lojas, verRelatorioAtendente,
     const res = await fetch(`/api/dashboard?${params}`)
     const json = await res.json()
     setData(json)
-    setLastUpdate(new Date().toLocaleString('pt-BR'))
+    setLastUpdate(new Date().toLocaleString('pt-BR', { timeZone: FUSO_BRASILIA }))
     setLoading(false)
   }, [from, to, storeId])
 
@@ -84,272 +116,232 @@ export default function DashboardClient({ profile, lojas, verRelatorioAtendente,
   useEffect(() => { load() }, [load])
 
   const s = data?.summary ?? {}
-  const kpis = [
-    { label: 'NPS', value: s.nps != null ? `${s.nps}%` : '–', sub: 'Score do período', icon: TrendingUp, color: 'blue' },
-    { label: 'Respostas', value: s.total ?? '–', sub: 'Total no período', icon: Users, color: 'violet' },
-    { label: 'Promotores', value: s.promoters ?? '–', sub: 'Nota 9 ou 10', icon: ThumbsUp, color: 'emerald' },
-    { label: 'Detratores', value: s.detractors ?? '–', sub: 'Nota 0 a 6', icon: ThumbsDown, color: 'rose' },
-  ]
-
-  const colorMap = {
-    blue:    { bg: 'bg-blue-500/10',    icon: 'text-blue-400',    border: 'border-blue-500/20' },
-    violet:  { bg: 'bg-violet-500/10',  icon: 'text-violet-400',  border: 'border-violet-500/20' },
-    emerald: { bg: 'bg-emerald-500/10', icon: 'text-emerald-400', border: 'border-emerald-500/20' },
-    rose:    { bg: 'bg-rose-500/10',    icon: 'text-rose-400',    border: 'border-rose-500/20' },
-  }
+  const totalRecuperar = data?.recuperar?.length ?? 0
+  const { titulo: tituloTopo, subtitulo: subtituloTopo } = textoFraseTopo(totalRecuperar, data?.byStore)
+  const planoLabel = plan === 'business' ? 'Plano Business' : plan === 'pro' ? 'Plano Pro' : 'Plano Free'
 
   return (
     <div id="tour-dashboard">
       {/* Banner de upgrade concluído */}
       {showUpgradeBanner && (
-        <div className="flex items-center justify-between bg-green-500/10 border border-green-500/20 rounded-xl px-4 py-3 mb-6">
-          <div className="flex items-center gap-3">
-            <span className="text-green-400 text-lg">🎉</span>
+        <div className={styles.c} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderColor: 'var(--good)', marginBottom: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span style={{ fontSize: '1.2rem' }}>🎉</span>
             <div>
-              <p className="text-sm font-medium text-green-300">Alteração de plano confirmada!</p>
-              <p className="text-xs text-green-400/70 mt-0.5">Mudanças para um plano maior valem em instantes. Se o novo plano for menor, ele pode começar só na próxima renovação.</p>
+              <p style={{ fontWeight: 600, color: 'var(--good)' }}>Alteração de plano confirmada!</p>
+              <p style={{ fontSize: '.8rem', color: 'var(--muted)', marginTop: 2 }}>Mudanças para um plano maior valem em instantes. Se o novo plano for menor, ele pode começar só na próxima renovação.</p>
             </div>
           </div>
-          <button onClick={() => setShowUpgradeBanner(false)} className="text-green-400/50 hover:text-green-300 text-lg ml-4">✕</button>
+          <button onClick={() => setShowUpgradeBanner(false)} aria-label="Fechar aviso"
+            style={{ background: 'none', border: 0, color: 'var(--muted)', fontSize: '1.1rem', cursor: 'pointer' }}>✕</button>
         </div>
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div className={styles.hd}>
         <div>
-          <h1 className="text-2xl font-bold text-white">Dashboard</h1>
-          <p className="text-slate-500 text-sm mt-1 flex items-center flex-wrap gap-2">
-            Bem vindo(a), {profile.nome}
-            {profile.companies?.nome && (
-              <span className="text-xs bg-indigo-600/20 text-indigo-400 border border-indigo-600/30 px-2 py-0.5 rounded-full">
-                {profile.companies.nome}
-              </span>
-            )}
-            {plan && (
-              <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${
-                plan === 'business' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
-                plan === 'pro'      ? 'bg-violet-500/10 text-violet-400 border-violet-500/20' :
-                                     'bg-slate-500/10 text-slate-400 border-slate-500/20'
-              }`}>
-                {plan === 'business' ? '★ Business' : plan === 'pro' ? '◆ Pro' : 'Free'}
-              </span>
-            )}
-          </p>
+          <h1>{verRecuperar ? tituloTopo : `Olá, ${profile.nome}`}</h1>
+          <p>{verRecuperar ? subtituloTopo : 'Confira os resultados do período selecionado.'}</p>
         </div>
-        {lastUpdate && (
-          <p className="text-xs text-slate-600">Atualizado: {lastUpdate}</p>
+        {profile.companies?.nome && (
+          <div className={styles.coL}>
+            <span className={`${styles.av} ${styles.co}`}>{iniciais(profile.companies.nome)}</span>
+            <span>
+              {profile.companies.nome}
+              <small style={{ display: 'block', fontWeight: 400, color: 'var(--muted)' }}>{planoLabel}</small>
+            </span>
+          </div>
         )}
       </div>
 
       {/* Filtros */}
-      <div className="bg-[#151820] border border-white/5 rounded-2xl p-4 mb-6 flex flex-col gap-4">
-        {/* Presets */}
-        <div className="flex items-center gap-2 flex-wrap">
+      <div className={styles.fl}>
+        <div className={styles.seg} role="group" aria-label="Período">
           {PRESETS.map(p => (
-            <button
-              key={p.label}
-              onClick={() => applyPreset(p)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                preset === p.label
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-[#0f1117] border border-white/10 text-slate-400 hover:text-white'
-              }`}
-            >
+            <button key={p.label} type="button" aria-pressed={preset === p.label} onClick={() => applyPreset(p)}>
               {p.label}
             </button>
           ))}
-          <span className="text-slate-700 text-xs ml-1">ou escolha um período</span>
         </div>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '.85rem', color: 'var(--muted)' }}>
+          De
+          <input type="date" value={from} onChange={e => { setFrom(e.target.value); setPreset('') }}
+            style={{ border: '1.5px solid var(--line)', borderRadius: 10, padding: '0 10px', minHeight: 40, font: 'inherit', color: 'var(--ink)' }} />
+        </label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '.85rem', color: 'var(--muted)' }}>
+          Até
+          <input type="date" value={to} onChange={e => { setTo(e.target.value); setPreset('') }}
+            style={{ border: '1.5px solid var(--line)', borderRadius: 10, padding: '0 10px', minHeight: 40, font: 'inherit', color: 'var(--ink)' }} />
+        </label>
+        {lojas.length > 0 && (
+          <select aria-label="Loja" value={storeId} onChange={e => setStoreId(e.target.value)}>
+            <option value="0">Todas as lojas</option>
+            {lojas.map(l => <option key={l.id} value={l.id}>{l.nome}</option>)}
+          </select>
+        )}
+        <button type="button" onClick={load} disabled={loading} className={`${styles.btnS} ${styles.b}`} style={{ opacity: loading ? .6 : 1 }}>
+          <RefreshCw size={14} className={loading ? styles.spin : undefined} />
+          Atualizar
+        </button>
+        {lastUpdate && <small style={{ marginLeft: 'auto', color: 'var(--muted)' }}>Atualizado às {lastUpdate}</small>}
+      </div>
 
-        {/* Datas + loja + botão */}
-        <div className="flex flex-wrap gap-3 items-end">
-          <div className="flex flex-col gap-1">
-            <label className="text-xs text-slate-500">De</label>
-            <input
-              type="date"
-              value={from}
-              onChange={e => { setFrom(e.target.value); setPreset('') }}
-              className="bg-[#0f1117] border border-white/10 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-xs text-slate-500">Até</label>
-            <input
-              type="date"
-              value={to}
-              onChange={e => { setTo(e.target.value); setPreset('') }}
-              className="bg-[#0f1117] border border-white/10 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-          {lojas.length > 0 && (
-            <div className="flex flex-col gap-1">
-              <label className="text-xs text-slate-500">Loja</label>
-              <select
-                value={storeId}
-                onChange={e => setStoreId(e.target.value)}
-                className="bg-[#0f1117] border border-white/10 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="0">Todas</option>
-                {lojas.map(l => <option key={l.id} value={l.id}>{l.nome}</option>)}
-              </select>
+      {/* Clientes para recuperar + NPS da rede */}
+      {verRecuperar ? (
+        <div className={styles.g2}>
+          <section className={styles.c}>
+            <div className={styles.ct}>
+              <h2>Clientes para recuperar</h2>
+              <small style={{ color: 'var(--muted)' }}>Nota de 0 a 6, com contato autorizado</small>
             </div>
+            {loading ? (
+              <p style={{ color: 'var(--muted)', marginTop: 14 }}>Carregando...</p>
+            ) : totalRecuperar === 0 ? (
+              <p style={{ color: 'var(--muted)', marginTop: 14 }}>Nenhum cliente esperando contato no período.</p>
+            ) : (
+              <ul className={styles.rc}>
+                {data.recuperar.map(c => (
+                  <li key={c.id}>
+                    <span className={styles.num}>{c.score}</span>
+                    <div>
+                      <p>{c.comment || <span className={styles.mut}>Não deixou comentário</span>}</p>
+                      <small style={{ color: 'var(--muted)' }}>{c.store} · {c.attendant} · {formatarDataHora(c.timestamp)}</small>
+                    </div>
+                    {isDemo ? (
+                      <span className={styles.mut} style={{ fontSize: '.8rem' }}>Contato fictício</span>
+                    ) : (
+                      <a href={`https://wa.me/${c.phone}?text=${encodeURIComponent(`Olá! Aqui é da ${profile.companies?.nome ?? 'loja'}. Recebemos sua avaliação e queremos resolver o que aconteceu. Pode nos contar mais?`)}`}
+                        target="_blank" rel="noreferrer" className={`${styles.btnS} ${styles.wa}`}>
+                        <MessageCircle size={14} />
+                        Chamar no WhatsApp
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section id="tour-kpis" className={`${styles.c} ${styles.np}`}>
+            <h2>NPS da rede</h2>
+            {loading ? (
+              <small>Carregando...</small>
+            ) : s.nps != null ? (
+              <>
+                <div className={`${styles.num} ${styles.npBig}`}>{s.nps}</div>
+                <small>{s.total} resposta{s.total === 1 ? '' : 's'} no período{s.total < 10 ? ' (poucas)' : ''}</small>
+                <div style={{ marginTop: 'auto', paddingTop: 26 }}>
+                  <div className={styles.dist} aria-hidden="true">
+                    <i style={{ flex: s.promoters, background: '#5fd0ae' }} />
+                    <i style={{ flex: s.passives, background: 'var(--yellow)' }} />
+                    <i style={{ flex: s.detractors, background: '#ff8f82' }} />
+                  </div>
+                  <div className={styles.lgd}>
+                    <small><b>{s.promoters}</b>promotores</small>
+                    <small><b>{s.passives}</b>neutros</small>
+                    <small><b>{s.detractors}</b>detratores</small>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className={`${styles.num} ${styles.npBig}`} style={{ fontSize: '3.2rem' }}>—</div>
+                <small>Sem respostas no período</small>
+              </>
+            )}
+          </section>
+        </div>
+      ) : (
+        <section id="tour-kpis" className={`${styles.c} ${styles.np}`} style={{ marginBottom: 16 }}>
+          <h2>NPS da rede</h2>
+          {loading ? (
+            <small>Carregando...</small>
+          ) : s.nps != null ? (
+            <>
+              <div className={`${styles.num} ${styles.npBig}`}>{s.nps}</div>
+              <small>{s.total} resposta{s.total === 1 ? '' : 's'} no período{s.total < 10 ? ' (poucas)' : ''}</small>
+            </>
+          ) : (
+            <>
+              <div className={`${styles.num} ${styles.npBig}`} style={{ fontSize: '3.2rem' }}>—</div>
+              <small>Sem respostas no período</small>
+            </>
           )}
-          <button
-            onClick={load}
-            disabled={loading}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors"
-          >
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-            Atualizar
-          </button>
-        </div>
-      </div>
-
-      {/* KPIs */}
-      <div id="tour-kpis" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        {kpis.map(({ label, value, sub, icon: Icon, color }) => {
-          const c = colorMap[color]
-          return (
-            <div key={label} className={`bg-[#151820] rounded-2xl border ${c.border} p-5 flex flex-col gap-4`}>
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium text-slate-400">{label}</span>
-                <div className={`w-9 h-9 rounded-xl ${c.bg} flex items-center justify-center`}>
-                  <Icon size={18} className={c.icon} />
-                </div>
-              </div>
-              <div>
-                <p className={`text-3xl font-bold ${color === 'blue' && s.nps != null ? npsColor(s.nps) : 'text-white'}`}>
-                  {loading ? '...' : value}
-                </p>
-                <p className="text-xs text-slate-500 mt-0.5">{sub}</p>
-              </div>
-            </div>
-          )
-        })}
-      </div>
-
-      {/* Clientes insatisfeitos que deixaram contato */}
-      {!loading && data?.recuperar?.length > 0 && (
-        <div className="bg-[#151820] border border-rose-500/20 rounded-2xl overflow-hidden mb-6">
-          <div className="px-6 py-4 border-b border-white/5">
-            <h3 className="text-sm font-semibold text-white">Clientes para recuperar</h3>
-            <p className="text-xs text-slate-500 mt-0.5">Deram nota de 0 a 6 e autorizaram contato pelo WhatsApp.</p>
-          </div>
-          <ul className="max-h-96 overflow-y-auto divide-y divide-white/5">
-            {data.recuperar.map(c => (
-              <li key={c.id} className="px-6 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
-                <span className="text-lg font-bold text-rose-400 w-8 flex-shrink-0">{c.score}</span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-slate-300 break-words">{c.comment || 'Sem comentário'}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    {c.store} · {c.attendant} · {new Date(c.timestamp).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}
-                  </p>
-                </div>
-                {isDemo ? (
-                  <span className="text-xs text-slate-500 flex-shrink-0">Contato fictício</span>
-                ) : (
-                  <a href={`https://wa.me/${c.phone}?text=${encodeURIComponent(`Olá! Aqui é da ${profile.companies?.nome ?? 'loja'}. Recebemos sua avaliação e queremos resolver o que aconteceu. Pode nos contar mais?`)}`}
-                    target="_blank" rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-2 rounded-lg transition flex-shrink-0">
-                    <MessageCircle size={14} />
-                    Chamar no WhatsApp
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
+        </section>
       )}
 
-      {/* Gráficos linha + donut */}
-      <div id="tour-evolucao" className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-        <div className="lg:col-span-2 bg-[#151820] border border-white/5 rounded-2xl p-6">
-          <h3 className="text-sm font-semibold text-slate-300 mb-4">Evolução do NPS</h3>
+      {/* Evolução do NPS + NPS por loja */}
+      <div className={styles.g2}>
+        <section id="tour-evolucao" className={styles.c}>
+          <h2>Evolução do NPS</h2>
           {!loading && data?.timeseries?.length > 0 ? (
             <LineChart
-              series={[{ name: 'NPS', data: data.timeseries.map(t => ({ x: new Date(t.date).getTime(), y: t.nps })) }]}
+              series={[{ name: 'NPS', data: data.timeseries.map(t => t.nps) }]}
+              categories={data.timeseries.map(t => formatarDiaCurto(t.date))}
             />
           ) : (
-            <div className="h-[280px] flex items-center justify-center text-slate-600 text-sm">
-              {loading ? 'Carregando...' : 'Sem dados no período'}
+            <div style={{ height: 280, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--muted)', fontSize: '.9rem' }}>
+              {loading ? 'Carregando...' : 'Sem respostas no período'}
             </div>
           )}
-        </div>
+        </section>
 
-        <div className="bg-[#151820] border border-white/5 rounded-2xl p-6">
-          <h3 className="text-sm font-semibold text-slate-300 mb-4">Distribuição</h3>
-          {!loading && s.total > 0 ? (
-            <DonutChart
-              promoters={s.promoters ?? 0}
-              passives={s.passives ?? 0}
-              detractors={s.detractors ?? 0}
-            />
-          ) : (
-            <div className="h-[280px] flex items-center justify-center text-slate-600 text-sm">
-              {loading ? 'Carregando...' : 'Sem dados no período'}
-            </div>
-          )}
-        </div>
+        {verRelatorioLoja && (
+          <section id="tour-loja" className={styles.c}>
+            <h2>NPS por loja</h2>
+            {!loading && data?.byStore?.length > 0 ? (
+              <div className={styles.bars}>
+                {data.byStore.map(l => <BarraDivergente key={l.store} label={l.store} nps={l.nps} total={l.total} />)}
+              </div>
+            ) : (
+              <p style={{ color: 'var(--muted)', marginTop: 14, fontSize: '.9rem' }}>{loading ? 'Carregando...' : 'Sem respostas no período'}</p>
+            )}
+          </section>
+        )}
       </div>
 
-      {/* NPS por atendente — Pro, Business e teste grátis */}
-      {!loading && verRelatorioAtendente && data?.byAttendant?.length > 0 && (
-        <div id="tour-atendente" className="bg-[#151820] border border-white/5 rounded-2xl p-6 mb-6">
-          <h3 className="text-sm font-semibold text-slate-300 mb-4">NPS por atendente</h3>
-          <BarChart
-            series={[{ name: 'NPS', data: data.byAttendant.map(a => a.nps) }]}
-            categories={data.byAttendant.map(a => a.attendant)}
-          />
-        </div>
-      )}
-
-      {/* NPS por loja — Pro, Business e teste grátis */}
-      {!loading && verRelatorioLoja && data?.byStore?.length > 0 && (
-        <div id="tour-loja" className="bg-[#151820] border border-white/5 rounded-2xl p-6 mb-6">
-          <h3 className="text-sm font-semibold text-slate-300 mb-4">NPS por loja</h3>
-          <BarChart
-            series={[{ name: 'NPS', data: data.byStore.map(s => s.nps) }]}
-            categories={data.byStore.map(s => s.store)}
-          />
-        </div>
-      )}
-
-      {/* Bloqueios de upgrade */}
+      {/* Bloqueio de upgrade — NPS por loja, por atendente e comentários */}
       {!loading && !verRelatorioAtendente && (
         <BloqueioUpgrade titulo="NPS por loja, por atendente e comentários" descricao="Disponível nos planos Pro e Business." />
       )}
 
-      {/* Comentários — Pro, Business e teste grátis */}
-      {!loading && verComentarios && data?.comments?.length > 0 && (
-        <div id="tour-comentarios" className="bg-[#151820] border border-white/5 rounded-2xl overflow-hidden mb-6">
-          <div className="px-6 py-4 border-b border-white/5">
-            <h3 className="text-sm font-semibold text-slate-300">Últimos comentários</h3>
-          </div>
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-white/5">
-                <th className="text-left text-xs font-medium text-slate-500 px-6 py-3">Data</th>
-                <th className="text-left text-xs font-medium text-slate-500 px-6 py-3 hidden sm:table-cell">Atendente</th>
-                <th className="text-center text-xs font-medium text-slate-500 px-6 py-3">Nota</th>
-                <th className="text-left text-xs font-medium text-slate-500 px-6 py-3">Comentário</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.comments.map((c, i) => {
-                const scoreType = c.score >= 9 ? 'promotor' : c.score >= 7 ? 'neutro' : 'detrator'
-                return (
-                  <tr key={i} className={`${i !== data.comments.length - 1 ? 'border-b border-white/5' : ''} hover:bg-white/[0.02]`}>
-                    <td className="px-6 py-3 text-xs text-slate-500 whitespace-nowrap">
-                      {new Date(c.timestamp).toLocaleString('pt-BR', { hour12: false })}
-                    </td>
-                    <td className="px-6 py-3 text-sm text-slate-400 hidden sm:table-cell">{c.attendant}</td>
-                    <td className={`px-6 py-3 text-center font-bold text-sm ${scoreClass[scoreType]}`}>{c.score}</td>
-                    <td className="px-6 py-3 text-sm text-slate-300 max-w-xs truncate">{c.comment}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+      {/* NPS por atendente + últimos comentários */}
+      {(verRelatorioAtendente || verComentarios) && (
+        <div className={styles.g2} style={{ gridTemplateColumns: '1fr 1.55fr' }}>
+          {verRelatorioAtendente && (
+            <section id="tour-atendente" className={styles.c}>
+              <h2>NPS por atendente</h2>
+              {!loading && data?.byAttendant?.length > 0 ? (
+                <div className={styles.bars}>
+                  {data.byAttendant.map(a => <BarraDivergente key={a.attendant} label={a.attendant} nps={a.nps} total={a.total} />)}
+                </div>
+              ) : (
+                <p style={{ color: 'var(--muted)', marginTop: 14, fontSize: '.9rem' }}>{loading ? 'Carregando...' : 'Sem respostas no período'}</p>
+              )}
+            </section>
+          )}
+
+          {verComentarios && (
+            <section id="tour-comentarios" className={styles.c}>
+              <h2>Últimos comentários</h2>
+              {!loading && data?.comments?.length > 0 ? (
+                <ul className={styles.cm}>
+                  {data.comments.map((c, i) => {
+                    const corNota = c.score >= 9 ? styles.scoreP : c.score >= 7 ? styles.scoreX : styles.scoreR
+                    return (
+                      <li key={i}>
+                        <span className={`${styles.num} ${corNota}`}>{c.score}</span>
+                        <span>{c.comment}</span>
+                        <small style={{ color: 'var(--muted)' }}>{c.attendant}, {formatarDataHora(c.timestamp)}</small>
+                      </li>
+                    )
+                  })}
+                </ul>
+              ) : (
+                <p style={{ color: 'var(--muted)', marginTop: 14, fontSize: '.9rem' }}>{loading ? 'Carregando...' : 'Sem comentários no período'}</p>
+              )}
+            </section>
+          )}
         </div>
       )}
 

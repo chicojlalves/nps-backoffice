@@ -2,18 +2,13 @@
 
 import { useState } from 'react'
 import { normalizarWhatsApp } from '@/lib/contato'
+import { iniciais } from '@/lib/iniciais'
 import { CheckCircle } from 'lucide-react'
 import styles from '@/styles/public-theme.module.css'
 import { bricolageGrotesque, instrumentSans } from '@/lib/publicFonts'
 
 const SCORES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const THEME = `${styles.theme} ${bricolageGrotesque.variable} ${instrumentSans.variable}`
-
-function iniciais(nome) {
-  if (!nome) return '?'
-  const partes = nome.trim().split(/\s+/)
-  return (partes.length > 1 ? partes[0][0] + partes[partes.length - 1][0] : nome.slice(0, 2)).toUpperCase()
-}
 
 export default function PesquisaClient({ store_id, company_id, atendentes, store_nome, empresa_nome, google_url }) {
   const [score, setScore] = useState(null)

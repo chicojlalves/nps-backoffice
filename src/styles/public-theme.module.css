@@ -23,6 +23,9 @@
 .theme :focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
 .mainArea :focus-visible{outline-color:var(--deep)}
 
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite}
+
 /* cabeçalho */
 .siteHeader{background:var(--blue);color:#fff}
 .navBar{display:flex;align-items:center;justify-content:space-between;height:84px}
@@ -222,6 +225,109 @@
 }
 @media print{
   .qa{display:none}
+}
+
+/* ===== telas internas — Etapa 2: menu e layout do painel =====
+   .theme já fixa h1/h2 no tamanho de headline de marketing (home) — dentro do
+   painel (.app) os títulos de tela e de card são bem menores, como na referência */
+.app h1{font-size:2rem;font-weight:750;line-height:1.1}
+.app h2{font-size:1.22rem;font-weight:700;line-height:1.2}
+.app small{color:var(--muted);font-size:.88rem}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh;background:var(--bg)}
+.side{background:var(--blue);color:#fff;padding:24px 14px;display:flex;flex-direction:column;gap:6px}
+.sideLogo{height:30px;align-self:flex-start;margin:0 10px 26px;display:block}
+.navLink{display:flex;gap:12px;align-items:center;min-height:46px;padding:0 12px;border-radius:10px;font-weight:600;color:#fff;background:none;border:0;font:inherit;text-align:left;width:100%;cursor:pointer}
+.navLink:hover{background:#ffffff1a}
+.navLink.on{background:#fff;color:var(--blue)}
+.me{margin-top:auto;line-height:1.25}
+.me small{color:#d3e1f2;display:block}
+.me.on small{color:var(--blue)}
+
+.main{padding:32px 36px 56px;max-width:1240px;width:100%;min-width:0}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.hd p{color:var(--muted);margin-top:6px}
+.hd .coL{display:flex;gap:10px;align-items:center;font-weight:600}
+.fl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+.seg{display:flex;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;min-height:40px;padding:0 14px;border-radius:7px;font-weight:600;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
+.fl select{width:auto;min-height:48px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;color:var(--ink);background:#fff}
+
+.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:.84rem;flex-wrap:wrap}
+.bannerDemo{background:var(--sky);color:var(--blue)}
+.bannerTrial{background:#fdf3e2;color:var(--mid)}
+.banner .link{color:inherit;text-decoration:underline;font-weight:600;white-space:nowrap}
+.banner .cta{background:var(--blue);color:#fff;padding:7px 14px;border-radius:8px;font-weight:700;white-space:nowrap}
+
+@media(max-width:1040px){
+  .app{grid-template-columns:76px 1fr}
+  .side{padding:24px 8px}
+  .side .navLink>span:last-child{display:none}
+  .side .navLink{justify-content:center;padding:0}
+  .sideLogo{align-self:center;margin:0 0 20px}
+}
+@media(max-width:760px){
+  .app{display:block;padding-bottom:0}
+  .side{display:none}
+  .main{padding:76px 16px 40px}
+}
+
+/* topo e gaveta de navegação no mobile (<760px) — o menu lateral vira um
+   painel deslizante em vez da barra inferior da referência, porque proprietário
+   tem até 7 itens de menu e isso não cabe numa barra inferior em 375px */
+.topbar{display:none}
+.drawerPanel{background:var(--blue);color:#fff;padding:16px 12px;display:flex;flex-direction:column;gap:6px;height:100%}
+@media(max-width:760px){
+  .topbar{display:flex;align-items:center;justify-content:space-between;background:var(--blue);color:#fff;padding:0 16px;height:60px;position:fixed;top:0;left:0;right:0;z-index:30}
+}
+
+/* ===== telas internas — Etapa 2: dashboard e gráficos =====
+   .g já existe (botão contorno da home) — este grid de 2 colunas usa .g2 */
+.g2{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px}
+.ct{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+
+.rc li{display:grid;grid-template-columns:38px 1fr auto;gap:14px;align-items:center;padding:15px 0;border-top:1.5px solid var(--line)}
+.rc li:first-child{border:0}
+.rc .num{font-weight:800;font-size:1.9rem;line-height:1;color:var(--bad);text-align:center}
+.rc p{font-weight:550;line-height:1.35}
+
+.np{background:var(--blue);color:#fff;border-color:var(--blue);display:flex;flex-direction:column}
+.np small{color:#dbe7f5}
+.npBig{font-weight:800;font-size:5.6rem;line-height:.95;letter-spacing:-.05em;margin:10px 0 2px}
+.dist{display:flex;gap:4px;height:22px;margin:auto 0 14px}
+.dist i{border-radius:5px;font-style:normal}
+.lgd{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px}
+.lgd b{display:block;font:800 1.5rem/1 var(--d)}
+
+/* .bar já existe (barra proporcional simples da home) — a barra divergente
+   (promotor/detrator a partir do centro) do painel interno usa .barDiv */
+.bars{margin-top:14px;display:flex;flex-direction:column;gap:4px}
+.barDiv{display:grid;grid-template-columns:minmax(92px,1.1fr) 2fr 48px;gap:12px;align-items:center;min-height:44px}
+.barDiv>span{line-height:1.2;font-weight:550}
+.barDiv small{display:block;font-weight:400}
+.trDiv{height:16px;border-radius:5px;background:linear-gradient(90deg,transparent calc(50% - 1px),var(--ctl) 0,var(--ctl) calc(50% + 1px),transparent 0),var(--sky);position:relative}
+.trDiv i{position:absolute;inset:0 auto 0 50%;background:var(--blue);border-radius:0 5px 5px 0;font-style:normal}
+.trDiv i.ng{background:var(--bad);left:auto;right:50%;border-radius:5px 0 0 5px}
+.barDiv .num{font-weight:800;font-size:1.25rem;text-align:right}
+.barDiv .num.ng{color:var(--bad)}
+.barLowDiv .trDiv i{background-image:repeating-linear-gradient(45deg,#ffffff70 0 3px,transparent 0 7px)}
+
+.cm li{display:grid;grid-template-columns:34px 1fr auto;gap:12px;padding:12px 0;border-top:1.5px solid var(--line);align-items:baseline}
+.cm li:first-child{border:0}
+.cm .num{font-weight:800;font-size:1.2rem;text-align:center}
+.scoreP{color:var(--good)}
+.scoreX{color:var(--mid)}
+.scoreR{color:var(--bad)}
+
+@media(max-width:1040px){
+  .g2{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .ct{display:block}
+  .rc li{grid-template-columns:32px 1fr}
+  .rc button{grid-column:2;justify-self:start}
+  .cm li{grid-template-columns:30px 1fr}
+  .cm small:last-child{grid-column:2}
 }
 
 @media(prefers-reduced-motion:no-preference){

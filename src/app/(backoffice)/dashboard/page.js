@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { ehDemo } from '@/lib/demo/usuario'
 import { getProfile } from '@/lib/auth'
-import { canViewRelatorioAtendente, canViewRelatorioLoja, canViewComentarios, planoParaRelatorios } from '@/lib/permissions'
+import { canViewRelatorioAtendente, canViewRelatorioLoja, canViewComentarios, canViewContatos, planoParaRelatorios } from '@/lib/permissions'
 import DashboardClient from './DashboardClient'
 
 export default async function DashboardPage() {
@@ -25,6 +25,7 @@ export default async function DashboardPage() {
       verRelatorioAtendente={canViewRelatorioAtendente(profile.role, planoRelatorios)}
       verRelatorioLoja={canViewRelatorioLoja(profile.role, planoRelatorios)}
       verComentarios={canViewComentarios(profile.role, planoRelatorios)}
+      verRecuperar={canViewComentarios(profile.role, planoRelatorios) && canViewContatos(profile.role)}
       plan={plan}
       isDemo={isDemo}
     />

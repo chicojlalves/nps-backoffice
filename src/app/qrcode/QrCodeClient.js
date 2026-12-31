@@ -3,14 +3,9 @@
 import { useEffect, useRef } from 'react'
 import { Download, ExternalLink, Printer } from 'lucide-react'
 import QRCode from 'qrcode'
+import { iniciais } from '@/lib/iniciais'
 import styles from '@/styles/public-theme.module.css'
 import { bricolageGrotesque, instrumentSans } from '@/lib/publicFonts'
-
-function iniciais(nome) {
-  if (!nome) return '?'
-  const partes = nome.trim().split(/\s+/)
-  return (partes.length > 1 ? partes[0][0] + partes[partes.length - 1][0] : nome.slice(0, 2)).toUpperCase()
-}
 
 export default function QrCodeClient({ loja, pesquisaUrl }) {
   const canvasRef = useRef(null)
