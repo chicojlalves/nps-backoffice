@@ -33,32 +33,32 @@ const valores = [
 
 export default function ConhecaVozCX() {
   return (
-    <div className="min-h-screen bg-[#0f1117] text-white">
+    <div className="min-h-screen bg-white text-[#10203a]">
 
       <PublicHeader />
 
       {/* ===== HERO ===== */}
       <section className="pt-48 pb-24 px-4 sm:px-6 text-center">
         <div className="max-w-3xl mx-auto">
-          <p className="text-indigo-400 text-sm font-medium mb-4 tracking-wide uppercase">Conheça a VozCX</p>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
+          <p className="text-[#0E4C92] text-sm font-medium mb-4 tracking-wide uppercase">Conheça a VozCX</p>
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#10203a] leading-tight mb-6">
             Empresas melhores começam{' '}
-            <span className="text-indigo-400">ouvindo seus clientes.</span>
+            <span className="text-[#0E4C92]">ouvindo seus clientes.</span>
           </h1>
-          <p className="text-lg text-slate-400 leading-relaxed">
+          <p className="text-lg text-[#536179] leading-relaxed">
             Acreditamos que empresas melhores começam ouvindo seus clientes.
           </p>
         </div>
       </section>
 
       {/* ===== NOSSA MISSÃO ===== */}
-      <section className="py-24 px-4 sm:px-6 bg-[#0a0d14]">
+      <section className="py-24 px-4 sm:px-6 bg-[#dfeaf7]">
         <div className="max-w-3xl mx-auto">
-          <p className="text-indigo-400 text-sm font-medium mb-4 tracking-wide uppercase">Nossa missão</p>
-          <h2 className="text-3xl font-bold text-white mb-8">
+          <p className="text-[#0E4C92] text-sm font-medium mb-4 tracking-wide uppercase">Nossa missão</p>
+          <h2 className="text-3xl font-bold text-[#10203a] mb-8">
             Por que a VozCX existe
           </h2>
-          <div className="flex flex-col gap-5 text-slate-400 text-base leading-relaxed">
+          <div className="flex flex-col gap-5 text-[#536179] text-base leading-relaxed">
             <p>
               A VozCX nasceu com um objetivo simples: ajudar empresas a entenderem melhor o que seus clientes realmente pensam.
             </p>
@@ -75,20 +75,20 @@ export default function ConhecaVozCX() {
       {/* ===== FUNDADOR ===== */}
       <section className="py-24 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto">
-          <p className="text-indigo-400 text-sm font-medium mb-4 tracking-wide uppercase">Sobre o fundador</p>
-          <h2 className="text-3xl font-bold text-white mb-12">
+          <p className="text-[#0E4C92] text-sm font-medium mb-4 tracking-wide uppercase">Sobre o fundador</p>
+          <h2 className="text-3xl font-bold text-[#10203a] mb-12">
             Aqui existe uma oportunidade enorme.
           </h2>
           <div className="flex flex-col sm:flex-row gap-10 items-start">
             {/* Avatar */}
             <div className="flex-shrink-0">
-              <div className="w-24 h-24 rounded-2xl bg-indigo-600 flex items-center justify-center text-3xl font-bold text-white">
+              <div className="w-24 h-24 rounded-2xl bg-[#0E4C92] flex items-center justify-center text-3xl font-bold text-white">
                 FA
               </div>
             </div>
             {/* Texto */}
-            <div className="flex flex-col gap-5 text-slate-400 text-base leading-relaxed">
-              <p className="text-white font-semibold text-lg">Francisco Alves</p>
+            <div className="flex flex-col gap-5 text-[#536179] text-base leading-relaxed">
+              <p className="text-[#10203a] font-semibold text-lg">Francisco Alves</p>
               <p>
                 Olá, eu sou Francisco Alves, fundador da VozCX.
               </p>
@@ -110,20 +110,20 @@ export default function ConhecaVozCX() {
       </section>
 
       {/* ===== VALORES ===== */}
-      <section className="py-24 px-4 sm:px-6 bg-[#0a0d14]">
+      <section className="py-24 px-4 sm:px-6 bg-[#dfeaf7]">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-14">
-            <p className="text-indigo-400 text-sm font-medium mb-4 tracking-wide uppercase">Nossos valores</p>
-            <h2 className="text-3xl font-bold text-white">O que nos guia</h2>
+            <p className="text-[#0E4C92] text-sm font-medium mb-4 tracking-wide uppercase">Nossos valores</p>
+            <h2 className="text-3xl font-bold text-[#10203a]">O que nos guia</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {valores.map(v => (
-              <div key={v.titulo} className="bg-[#1a1d27] rounded-xl p-6 border border-white/5 hover:border-indigo-600/30 transition">
-                <div className="w-10 h-10 bg-indigo-600/15 rounded-xl flex items-center justify-center mb-4">
-                  <v.icon size={20} className="text-indigo-400" />
+              <div key={v.titulo} className="bg-white rounded-xl p-6 border border-[#d5deea] hover:border-[#0E4C92]/40 transition">
+                <div className="w-10 h-10 bg-[#0E4C92]/15 rounded-xl flex items-center justify-center mb-4">
+                  <v.icon size={20} className="text-[#0E4C92]" />
                 </div>
-                <h3 className="font-semibold text-white mb-2">{v.titulo}</h3>
-                <p className="text-slate-400 text-sm leading-relaxed">{v.descricao}</p>
+                <h3 className="font-semibold text-[#10203a] mb-2">{v.titulo}</h3>
+                <p className="text-[#536179] text-sm leading-relaxed">{v.descricao}</p>
               </div>
             ))}
           </div>
@@ -133,11 +133,11 @@ export default function ConhecaVozCX() {
       {/* ===== COMPROMISSO ===== */}
       <section className="py-24 px-4 sm:px-6">
         <div className="max-w-3xl mx-auto">
-          <p className="text-indigo-400 text-sm font-medium mb-4 tracking-wide uppercase">Nosso compromisso</p>
-          <h2 className="text-3xl font-bold text-white mb-8">
+          <p className="text-[#0E4C92] text-sm font-medium mb-4 tracking-wide uppercase">Nosso compromisso</p>
+          <h2 className="text-3xl font-bold text-[#10203a] mb-8">
             Mais do que um sistema de NPS
           </h2>
-          <div className="flex flex-col gap-5 text-slate-400 text-base leading-relaxed">
+          <div className="flex flex-col gap-5 text-[#536179] text-base leading-relaxed">
             <p>
               Mais do que fornecer um sistema de NPS, queremos ajudar empresas a criarem uma cultura orientada pela experiência do cliente.
             </p>
@@ -149,21 +149,21 @@ export default function ConhecaVozCX() {
       </section>
 
       {/* ===== CTA ===== */}
-      <section className="py-24 px-4 sm:px-6 bg-[#0a0d14]">
+      <section className="py-24 px-4 sm:px-6 bg-[#dfeaf7]">
         <div className="max-w-2xl mx-auto text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">
+          <h2 className="text-3xl font-bold text-[#10203a] mb-4">
             Pronto para ouvir seus clientes?
           </h2>
-          <p className="text-slate-400 mb-8">
+          <p className="text-[#536179] mb-8">
             Comece hoje mesmo com 30 dias gratuitos e descubra como a VozCX pode ajudar sua empresa a crescer.
           </p>
           <Link
             href="/onboarding"
-            className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-8 py-3.5 rounded-xl transition"
+            className="inline-flex items-center gap-2 bg-[#0E4C92] hover:bg-[#0A3B70] text-white font-semibold px-8 py-3.5 rounded-xl transition"
           >
             Criar minha conta <ArrowRight size={16} />
           </Link>
-          <p className="text-slate-600 text-xs mt-4">30 dias grátis. Sem cartão de crédito.</p>
+          <p className="text-[#536179] text-xs mt-4">30 dias grátis. Sem cartão de crédito.</p>
         </div>
       </section>
 

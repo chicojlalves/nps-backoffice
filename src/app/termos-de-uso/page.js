@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function TermosDeUso() {
   return (
-    <div className="min-h-screen bg-[#0f1117] text-white">
+    <div className="min-h-screen bg-white text-[#10203a]">
       <PublicHeader />
 
       <main className="pt-40 pb-24 px-4 sm:px-6">
@@ -16,13 +16,13 @@ export default function TermosDeUso() {
 
           {/* Título */}
           <div className="mb-12">
-            <p className="text-indigo-400 text-sm font-medium mb-3 tracking-wide uppercase">Legal</p>
-            <h1 className="text-4xl font-bold text-white mb-3">Termos de Uso</h1>
-            <p className="text-slate-500 text-sm">Última atualização: Junho de 2026</p>
+            <p className="text-[#0E4C92] text-sm font-medium mb-3 tracking-wide uppercase">Legal</p>
+            <h1 className="text-4xl font-bold text-[#10203a] mb-3">Termos de Uso</h1>
+            <p className="text-[#536179] text-sm">Última atualização: Junho de 2026</p>
           </div>
 
           {/* Intro */}
-          <p className="text-slate-400 leading-relaxed mb-12">
+          <p className="text-[#536179] leading-relaxed mb-12">
             Bem-vindo à VozCX. Estes Termos de Uso estabelecem as regras para utilização da plataforma
             e dos serviços oferecidos pela VozCX. Ao criar uma conta ou utilizar nossos serviços,
             o usuário declara que leu e concorda com estas condições.
@@ -147,15 +147,15 @@ export default function TermosDeUso() {
                 Em caso de dúvidas sobre estes Termos de Uso, entre em contato:
               </p>
               <div className="flex flex-col gap-1">
-                <p className="text-slate-300 text-sm">
+                <p className="text-[#10203a] text-sm">
                   E-mail:{' '}
-                  <a href="mailto:contato@vozcx.com.br" className="text-indigo-400 hover:underline">
+                  <a href="mailto:contato@vozcx.com.br" className="text-[#0E4C92] hover:underline">
                     contato@vozcx.com.br
                   </a>
                 </p>
-                <p className="text-slate-300 text-sm">
+                <p className="text-[#10203a] text-sm">
                   Site:{' '}
-                  <a href="https://www.vozcx.com.br" className="text-indigo-400 hover:underline">
+                  <a href="https://www.vozcx.com.br" className="text-[#0E4C92] hover:underline">
                     www.vozcx.com.br
                   </a>
                 </p>
@@ -165,9 +165,9 @@ export default function TermosDeUso() {
           </div>
 
           {/* Rodapé da página */}
-          <div className="mt-16 pt-8 border-t border-white/5 text-center">
-            <p className="text-white font-semibold">VozCX</p>
-            <p className="text-slate-500 text-sm mt-1">A voz do cliente transformada em resultados.</p>
+          <div className="mt-16 pt-8 border-t border-[#d5deea] text-center">
+            <img src="/vozcx-logo-azul.svg" alt="VozCX" className="h-7 mx-auto" />
+            <p className="text-[#536179] text-sm mt-3">A voz do cliente transformada em resultados.</p>
           </div>
 
         </div>
@@ -181,8 +181,8 @@ export default function TermosDeUso() {
 function Section({ titulo, children }) {
   return (
     <div>
-      <h2 className="text-lg font-semibold text-white mb-4">{titulo}</h2>
-      <div className="text-slate-400 leading-relaxed flex flex-col gap-3">
+      <h2 className="text-lg font-semibold text-[#10203a] mb-4">{titulo}</h2>
+      <div className="text-[#536179] leading-relaxed flex flex-col gap-3">
         {children}
       </div>
     </div>
@@ -194,7 +194,7 @@ function Lista({ items }) {
     <ul className="flex flex-col gap-1.5">
       {items.map(item => (
         <li key={item} className="flex items-start gap-2 text-sm">
-          <span className="text-indigo-400 mt-0.5 flex-shrink-0">•</span>
+          <span className="text-[#0E4C92] mt-0.5 flex-shrink-0">•</span>
           <span>{item}</span>
         </li>
       ))}

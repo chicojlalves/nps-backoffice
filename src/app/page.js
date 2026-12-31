@@ -1,66 +1,27 @@
 import Link from 'next/link'
-import {
-  BarChart3, QrCode, Users, ShieldCheck,
-  TrendingUp, ArrowRight, Check, Zap, Building2
-} from 'lucide-react'
 import PublicHeader from '@/components/PublicHeader'
 import PublicFooter from '@/components/PublicFooter'
 import DemoButton from '@/components/DemoButton'
+import BrandNameInput from '@/components/BrandNameInput'
+import { bricolageGrotesque, instrumentSans } from '@/lib/publicFonts'
+import styles from '@/styles/public-theme.module.css'
 
 export const metadata = {
   title: 'VozCX: A voz do cliente transformada em resultados',
   description: 'Plataforma de NPS para redes de lojas e franquias. Colete avaliações via QR Code e transforme o feedback dos clientes em decisões inteligentes.',
 }
 
-const features = [
-  {
-    icon: QrCode,
-    titulo: 'QR Code instantâneo',
-    descricao: 'Gere QR Codes por loja em segundos. O cliente escaneia e avalia em menos de 1 minuto.',
-  },
-  {
-    icon: BarChart3,
-    titulo: 'Dashboard em tempo real',
-    descricao: 'Acompanhe o NPS por loja, por atendente e por período. Tudo atualizado automaticamente.',
-  },
-  {
-    icon: Users,
-    titulo: 'Multi-usuário',
-    descricao: 'Gestores, supervisores e atendentes com acessos distintos. Cada um vê o que precisa.',
-  },
-  {
-    icon: ShieldCheck,
-    titulo: 'Auditoria completa',
-    descricao: 'Registro de todas as ações realizadas na plataforma. Transparência total para sua operação.',
-  },
-  {
-    icon: TrendingUp,
-    titulo: 'Relatórios por atendente',
-    descricao: 'Identifique os melhores e os que precisam de atenção. Dados para decisões mais inteligentes.',
-  },
-  {
-    icon: Building2,
-    titulo: 'Multi-loja e franquias',
-    descricao: 'Gerencie todas as unidades em um só lugar. Ideal para redes com múltiplas filiais.',
-  },
+const clientesParaRecuperar = [
+  { nota: 3, comentario: 'Esperei muito tempo para ser atendido.', local: 'Centro, com Daniel' },
+  { nota: 5, comentario: 'Não tinha o meu tamanho e ninguém ofereceu buscar em outra loja.', local: 'Shopping, com Camila' },
+  { nota: 6, comentario: 'A troca demorou mais do que a compra.', local: 'Zona Sul, com Bruno' },
 ]
 
-const passos = [
-  {
-    numero: '01',
-    titulo: 'Cadastre sua empresa e lojas',
-    descricao: 'Crie sua conta, adicione suas lojas e configure os usuários em minutos.',
-  },
-  {
-    numero: '02',
-    titulo: 'Gere o QR Code',
-    descricao: 'Cada loja tem seu próprio QR Code. Imprima e cole no balcão ou na saída.',
-  },
-  {
-    numero: '03',
-    titulo: 'Acompanhe os resultados',
-    descricao: 'Os clientes avaliam e você vê o NPS em tempo real no dashboard.',
-  },
+const npsPorLoja = [
+  { loja: 'Centro', nota: 82 },
+  { loja: 'Shopping', nota: 71 },
+  { loja: 'Alphaville', nota: 64 },
+  { loja: 'Zona Sul', nota: 18, baixo: true },
 ]
 
 const planos = [
@@ -68,299 +29,335 @@ const planos = [
     key: 'free',
     nome: 'Free',
     preco: 'Grátis',
-    periodo: '30 dias de teste',
-    descricao: 'Para testar sem compromisso.',
-    recursos: [
-      '1 loja',
-      'Até 3 usuários',
-      'QR Code por loja',
-      'KPIs gerais de NPS',
-      'Gráfico de evolução',
-      'NPS por loja e por atendente',
-      'Comentários dos clientes',
-    ],
-    nao_inclui: [],
-    destaque: false,
+    periodo: '30 dias para testar',
+    recursos: ['1 loja', 'Até 3 usuários', 'NPS por loja e atendente', 'Comentários dos clientes', 'Aviso por e-mail de nota baixa'],
     cta: 'Começar grátis',
+    variante: 'g',
   },
   {
     key: 'pro',
     nome: 'Pro',
     preco: 'R$ 97',
     periodo: '/mês',
-    descricao: 'Para pequenas redes que querem gestão do time.',
-    recursos: [
-      'Até 5 lojas',
-      'Até 15 usuários',
-      'QR Code por loja',
-      'NPS por loja',
-      'NPS por atendente',
-      'Comentários dos clientes',
-    ],
-    nao_inclui: [],
-    destaque: true,
+    descricao: 'Para pequenas redes',
+    recursos: ['Até 5 lojas', 'Até 15 usuários', 'NPS por loja e atendente', 'Comentários dos clientes', 'Aviso por e-mail de nota baixa'],
     cta: 'Assinar Pro',
+    destaque: true,
+    variante: 'y',
   },
   {
     key: 'business',
     nome: 'Business',
     preco: 'R$ 247',
     periodo: '/mês',
-    descricao: 'Para redes e franquias com visão completa.',
-    recursos: [
-      'Lojas ilimitadas',
-      'Usuários ilimitados',
-      'Tudo do Pro',
-      'Auditoria de ações',
-      'Suporte prioritário',
-    ],
-    nao_inclui: [],
-    destaque: false,
+    descricao: 'Para redes e franquias',
+    recursos: ['Lojas e usuários ilimitados', 'Tudo do Pro', 'Auditoria de ações', 'Suporte prioritário'],
     cta: 'Assinar Business',
+    variante: 'g',
   },
+]
+
+const comparativo = [
+  { recurso: 'Lojas', free: '1', pro: '5', business: 'Ilimitadas' },
+  { recurso: 'Usuários', free: '3', pro: '15', business: 'Ilimitados' },
+  { recurso: 'QR Code por loja', free: true, pro: true, business: true },
+  { recurso: 'KPIs gerais de NPS', free: true, pro: true, business: true },
+  { recurso: 'Gráfico de evolução', free: true, pro: true, business: true },
+  { recurso: 'NPS por atendente', free: true, pro: true, business: true },
+  { recurso: 'Comentários dos clientes', free: true, pro: true, business: true },
+  { recurso: 'NPS por loja', free: true, pro: true, business: true },
+  { recurso: 'Aviso por e-mail de nota baixa', free: true, pro: true, business: true },
+  { recurso: 'Auditoria de ações', free: false, pro: false, business: true },
+  { recurso: 'Suporte prioritário', free: false, pro: false, business: true },
 ]
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#0f1117] text-white">
+    <div className={`${styles.theme} ${bricolageGrotesque.variable} ${instrumentSans.variable}`}>
 
       <PublicHeader />
 
       {/* ===== HERO ===== */}
-      <section className="pt-40 pb-24 px-4 sm:px-6 text-center">
-        <div className="max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 bg-indigo-600/10 border border-indigo-600/20 text-indigo-400 text-xs font-medium px-3 py-1.5 rounded-full mb-6">
-            <Zap size={12} />
-            Feito para redes de lojas e franquias
-          </div>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight mb-6">
-            Descubra o que seus{' '}
-            <span className="text-indigo-400">clientes</span>{' '}
-            realmente pensam
-          </h1>
-          <p className="text-lg text-slate-400 mb-10 max-w-2xl mx-auto leading-relaxed">
-            A voz do cliente transformada em resultados.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link
-              href="/onboarding"
-              className="inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-6 py-3 rounded-xl transition text-sm"
-            >
-              Começar grátis sem cartão <ArrowRight size={16} />
-            </Link>
-            <DemoButton />
-          </div>
-          <p className="text-slate-600 text-xs mt-4">Não cobraremos nada até o fim dos 30 dias de teste. Cancele quando quiser.</p>
-        </div>
-
-        {/* Mockup */}
-        <div className="max-w-4xl mx-auto mt-16">
-          <div className="bg-[#1a1d27] rounded-2xl border border-white/10 p-6 shadow-2xl">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-3 h-3 rounded-full bg-red-500/60" />
-              <div className="w-3 h-3 rounded-full bg-yellow-500/60" />
-              <div className="w-3 h-3 rounded-full bg-green-500/60" />
+      <section className={styles.hero}>
+        <div className={styles.w}>
+          <div className={styles.hg}>
+            <div className={styles.hc}>
+              <h1 className={styles.title}>Quem saiu insatisfeito hoje?</h1>
+              <p className={styles.sub}>
+                Seu cliente avalia pelo QR Code no balcão. Você vê a nota de cada loja e fala pelo WhatsApp com quem autorizou, antes de perder o cliente.
+              </p>
+              <div className={styles.cta}>
+                <Link href="/onboarding" className={`${styles.btn} ${styles.y}`}>Começar grátis</Link>
+                <DemoButton />
+              </div>
+              <p className={styles.fine}>30 dias de teste, sem cartão. Cancele quando quiser.</p>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
-              {[
-                { label: 'NPS Score', valor: '56', cor: 'text-green-400' },
-                { label: 'Promotores', valor: '68%', cor: 'text-indigo-400' },
-                { label: 'Neutros', valor: '20%', cor: 'text-yellow-400' },
-                { label: 'Detratores', valor: '12%', cor: 'text-red-400' },
-              ].map(k => (
-                <div key={k.label} className="bg-[#0f1117] rounded-xl p-4 border border-white/5">
-                  <p className="text-slate-500 text-xs mb-1">{k.label}</p>
-                  <p className={`text-2xl font-bold ${k.cor}`}>{k.valor}</p>
+
+            <div
+              className={styles.scene}
+              role="img"
+              aria-label="Exemplo ilustrativo: placa de QR Code no balcão, pesquisa no celular com nota 3 e aviso de nota baixa"
+            >
+              <div className={styles.stand}>
+                <b>Como foi sua visita?</b>
+                <svg viewBox="0 0 25 25" aria-hidden="true">
+                  <path
+                    stroke="#0b2545"
+                    d="M0 0.5h7m1 0h1m1 0h2m1 0h4m1 0h7m-25 1h1m5 0h1m2 0h7m2 0h1m5 0h1m-25 1h1m1 0h3m1 0h1m1 0h1m3 0h1m5 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m6 0h4m1 0h1m1 0h3m1 0h1m-25 1h1m5 0h1m1 0h2m4 0h3m1 0h1m5 0h1m-25 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-17 1h1m1 0h3m-12 1h1m1 0h1m1 0h4m1 0h2m1 0h7m1 0h2m1 0h1m-25 1h2m1 0h2m2 0h1m1 0h1m2 0h3m1 0h3m5 0h1m-24 1h6m1 0h2m2 0h1m1 0h1m1 0h2m1 0h1m3 0h2m-23 1h1m1 0h2m1 0h1m2 0h1m2 0h2m2 0h2m1 0h1m-21 1h1m2 0h1m1 0h3m1 0h4m1 0h1m1 0h4m1 0h1m1 0h2m-23 1h1m4 0h2m2 0h2m5 0h2m1 0h2m1 0h1m-25 1h1m1 0h2m1 0h4m2 0h1m1 0h2m1 0h2m1 0h2m1 0h1m1 0h1m-24 1h1m3 0h1m1 0h3m1 0h2m3 0h3m1 0h1m2 0h1m-24 1h4m2 0h1m1 0h1m2 0h1m1 0h10m-15 1h1m2 0h1m3 0h2m3 0h2m2 0h1m-25 1h7m1 0h2m2 0h2m1 0h2m1 0h1m1 0h2m1 0h2m-25 1h1m5 0h1m1 0h2m1 0h1m1 0h1m1 0h2m3 0h4m-24 1h1m1 0h3m1 0h1m2 0h3m1 0h2m1 0h6m2 0h1m-25 1h1m1 0h3m1 0h1m1 0h2m1 0h5m3 0h4m-23 1h1m1 0h3m1 0h1m4 0h1m4 0h1m2 0h2m1 0h1m1 0h1m-25 1h1m5 0h1m1 0h2m1 0h1m4 0h1m4 0h1m-22 1h7m2 0h1m1 0h2m1 0h4m1 0h1m3 0h2"
+                  />
+                </svg>
+                <small>Aponte a câmera e avalie</small>
+              </div>
+
+              <div className={styles.phone}>
+                <div className={styles.scr}>
+                  <div className={styles.s} data-brand-name="true">Rede Essencial</div>
+                  <div className={styles.u}>Unidade: Centro</div>
+                  <h3>Como foi sua experiência?</h3>
+                  <div className={styles.sc} aria-hidden="true">
+                    {Array.from({ length: 11 }).map((_, i) => (
+                      <i key={i} className={i === 3 ? styles.scOn : undefined}>{i}</i>
+                    ))}
+                  </div>
+                  <div className={styles.fld}>
+                    <span>Comentário</span>
+                    Esperei muito tempo para ser atendido.
+                  </div>
+                  <div className={styles.fld}>
+                    <span>Seu WhatsApp (opcional)</span>
+                    (11) 9••••-••••
+                  </div>
+                  <div className={styles.send}>Enviar avaliação</div>
+                </div>
+              </div>
+
+              <div className={styles.toast}>
+                <span className={styles.num}>3</span>
+                <div>
+                  <b>Nota baixa na loja Centro</b>
+                  <small>O cliente autorizou contato pelo WhatsApp.</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div className={`${styles.edge} ${styles.hero}`}>
+        <p className={`${styles.w} ${styles.ex}`}>Telas com exemplos ilustrativos</p>
+      </div>
+
+      <main className={styles.mainArea}>
+        {/* ===== CLIENTES PARA RECUPERAR ===== */}
+        <section className={styles.sec} id="funcionalidades">
+          <div className={`${styles.w} ${styles.two}`}>
+            <div>
+              <h2>Uma lista de quem ainda dá para recuperar</h2>
+              <p className={styles.lead}>
+                Cada nota de 0 a 6 com contato autorizado aparece aqui, com a loja, o atendente e o motivo. É só chamar.
+              </p>
+            </div>
+            <div className={styles.panel}>
+              <div className={styles.ph}>
+                <div>
+                  <b data-brand-name="true">Rede Essencial</b>
+                  <small>Clientes para recuperar</small>
+                </div>
+                <span className={styles.ex}>Exemplo ilustrativo</span>
+              </div>
+              {clientesParaRecuperar.map((c, i) => (
+                <div
+                  key={c.local}
+                  className={styles.cl}
+                  style={i === clientesParaRecuperar.length - 1 ? { borderBottom: 0 } : undefined}
+                >
+                  <span className={styles.num}>{c.nota}</span>
+                  <div>
+                    <p>{c.comentario}</p>
+                    <small>{c.local}</small>
+                  </div>
+                  <span className={styles.wa}>Chamar no WhatsApp</span>
                 </div>
               ))}
             </div>
-            <div className="h-24 bg-[#0f1117] rounded-xl border border-white/5 flex items-center justify-center">
-              <div className="flex items-end gap-2 h-16 px-4">
-                {[40, 65, 55, 80, 72, 85, 78, 90, 72, 88, 76, 92].map((h, i) => (
-                  <div
-                    key={i}
-                    className="w-4 bg-indigo-600/60 rounded-sm"
-                    style={{ height: `${h}%` }}
-                  />
-                ))}
-              </div>
+          </div>
+        </section>
+
+        {/* ===== NPS POR LOJA ===== */}
+        <section className={`${styles.sec} ${styles.lo}`}>
+          <div className={`${styles.w} ${styles.two}`}>
+            <div aria-label="Exemplo ilustrativo de NPS por loja">
+              {npsPorLoja.map(l => (
+                <div key={l.loja} className={`${styles.bar} ${l.baixo ? styles.barLow : ''}`}>
+                  <span>{l.loja}</span>
+                  <div><i style={{ width: `${l.nota}%` }} /></div>
+                  <span className={styles.num}>{l.nota}</span>
+                </div>
+              ))}
+              <p className={styles.ex}>NPS por loja, exemplo ilustrativo</p>
+            </div>
+            <div>
+              <h2>Veja qual loja precisa de você primeiro</h2>
+              <p className={styles.lead}>
+                Compare o NPS de cada unidade e de cada atendente, no período que quiser, sem esperar o relatório do fim do mês.
+              </p>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ===== FEATURES ===== */}
-      <section id="funcionalidades" className="py-24 px-4 sm:px-6 bg-[#0a0d14]">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-14">
-            <h2 className="text-3xl font-bold text-white mb-3">O que você ganha com a VozCX</h2>
-            <p className="text-slate-400">Uma plataforma completa para gerenciar a satisfação dos clientes.</p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map(f => (
-              <div key={f.titulo} className="bg-[#1a1d27] rounded-xl p-6 border border-white/5 hover:border-indigo-600/30 transition">
-                <div className="w-10 h-10 bg-indigo-600/15 rounded-xl flex items-center justify-center mb-4">
-                  <f.icon size={20} className="text-indigo-400" />
-                </div>
-                <h3 className="font-semibold text-white mb-2">{f.titulo}</h3>
-                <p className="text-slate-400 text-sm leading-relaxed">{f.descricao}</p>
+        {/* ===== MARCA ===== */}
+        <section className={styles.sec} id="marca">
+          <div className={styles.w}>
+            <div className={styles.mt}>
+              <div>
+                <h2>Sua marca na pesquisa, no app e no dashboard</h2>
+                <p className={styles.lead}>
+                  Seu cliente responde a uma pesquisa com o logo da sua empresa. Sua equipe também trabalha com ele na tela.
+                </p>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+              <BrandNameInput />
+            </div>
 
-      {/* ===== COMO FUNCIONA ===== */}
-      <section className="py-24 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-14">
-            <h2 className="text-3xl font-bold text-white mb-3">Como funciona</h2>
-            <p className="text-slate-400">Em 3 passos você já está coletando avaliações.</p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">
-            {passos.map((p, i) => (
-              <div key={p.numero} className="relative text-center">
-                {i < passos.length - 1 && (
-                  <div className="hidden sm:block absolute top-8 left-[60%] w-full h-px bg-white/5" />
-                )}
-                <div className="w-16 h-16 bg-indigo-600/10 border border-indigo-600/20 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <span className="text-2xl font-bold text-indigo-400">{p.numero}</span>
-                </div>
-                <h3 className="font-semibold text-white mb-2">{p.titulo}</h3>
-                <p className="text-slate-400 text-sm leading-relaxed">{p.descricao}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ===== PRICING ===== */}
-      <section id="planos" className="py-24 px-4 sm:px-6">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-14">
-            <h2 className="text-3xl font-bold text-white mb-3">Planos simples e transparentes</h2>
-            <p className="text-slate-400">Comece grátis e escale conforme seu negócio cresce.</p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {planos.map(plano => (
-              <div
-                key={plano.key}
-                className={`relative rounded-2xl p-8 flex flex-col ${
-                  plano.destaque
-                    ? 'bg-indigo-600 ring-2 ring-indigo-400'
-                    : 'bg-[#1a1d27] ring-1 ring-white/10'
-                }`}
-              >
-                {plano.destaque && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-400 text-white text-xs font-semibold px-3 py-1 rounded-full">
-                    Recomendado
-                  </span>
-                )}
-                <div className="mb-6">
-                  <h3 className="text-lg font-bold text-white mb-1">{plano.nome}</h3>
-                  <p className={`text-sm mb-4 ${plano.destaque ? 'text-indigo-200' : 'text-slate-400'}`}>
-                    {plano.descricao}
-                  </p>
-                  <div className="flex items-end gap-1">
-                    <span className="text-4xl font-bold text-white">{plano.preco}</span>
-                    <span className={`text-sm mb-1 ${plano.destaque ? 'text-indigo-200' : 'text-slate-400'}`}>
-                      {plano.periodo}
+            <div className={styles.mb}>
+              <figure className={styles.mp}>
+                <figcaption>Pesquisa</figcaption>
+                <div className={styles.tl}>
+                  <div className={styles.br}>
+                    <i className={styles.lg} data-brand-initials="true" aria-hidden="true">RE</i>
+                    <span>
+                      <b data-brand-name="true">Rede Essencial</b>
+                      <small>Unidade: Centro</small>
                     </span>
                   </div>
+                  <h3>Como foi sua experiência?</h3>
+                  <div className={styles.sc} aria-hidden="true">
+                    {Array.from({ length: 11 }).map((_, i) => <i key={i}>{i}</i>)}
+                  </div>
                 </div>
-                <ul className="flex-1 space-y-2.5 mb-8">
-                  {plano.recursos.map(r => (
-                    <li key={r} className="flex items-center gap-2">
-                      <Check size={14} className={plano.destaque ? 'text-indigo-200' : 'text-indigo-400'} />
-                      <span className={`text-sm ${plano.destaque ? 'text-indigo-100' : 'text-slate-300'}`}>{r}</span>
-                    </li>
-                  ))}
-                  {plano.nao_inclui?.map(r => (
-                    <li key={r} className="flex items-center gap-2 opacity-40">
-                      <span className={`text-sm font-bold ${plano.destaque ? 'text-indigo-200' : 'text-slate-500'}`}>✕</span>
-                      <span className={`text-sm line-through ${plano.destaque ? 'text-indigo-200' : 'text-slate-500'}`}>{r}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href="/onboarding"
-                  className={`w-full py-3 rounded-xl font-semibold text-sm text-center transition ${
-                    plano.destaque
-                      ? 'bg-white text-indigo-600 hover:bg-indigo-50'
-                      : 'bg-indigo-600 text-white hover:bg-indigo-500'
-                  }`}
-                >
-                  {plano.cta}
-                </Link>
-              </div>
-            ))}
-          </div>
+              </figure>
 
-          {/* Tabela comparativa */}
-          <div className="mt-12 bg-[#1a1d27] rounded-2xl border border-white/10 overflow-hidden">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-white/10">
-                  <th className="text-left text-xs font-medium text-slate-400 px-6 py-4">Recurso</th>
-                  <th className="text-center text-xs font-medium text-slate-400 px-4 py-4">Free (30 dias)</th>
-                  <th className="text-center text-xs font-medium text-indigo-400 px-4 py-4">Pro</th>
-                  <th className="text-center text-xs font-medium text-amber-400 px-4 py-4">Business</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  { recurso: 'Lojas',                   free: '1',   pro: '5',   business: 'Ilimitadas' },
-                  { recurso: 'Usuários',                free: '3',   pro: '15',  business: 'Ilimitados' },
-                  { recurso: 'QR Code por loja',        free: true,  pro: true,  business: true },
-                  { recurso: 'KPIs gerais de NPS',      free: true,  pro: true,  business: true },
-                  { recurso: 'Gráfico de evolução',     free: true,  pro: true,  business: true },
-                  { recurso: 'NPS por atendente',       free: true,  pro: true,  business: true },
-                  { recurso: 'Comentários dos clientes',free: true,  pro: true,  business: true },
-                  { recurso: 'NPS por loja',            free: true,  pro: true,  business: true },
-                  { recurso: 'Auditoria de ações',      free: false, pro: false, business: true },
-                  { recurso: 'Suporte prioritário',     free: false, pro: false, business: true },
-                ].map((row, i, arr) => (
-                  <tr key={row.recurso} className={`${i !== arr.length - 1 ? 'border-b border-white/5' : ''}`}>
-                    <td className="px-6 py-3.5 text-slate-300 text-sm">{row.recurso}</td>
-                    {['free', 'pro', 'business'].map(p => (
-                      <td key={p} className="px-4 py-3.5 text-center">
-                        {typeof row[p] === 'boolean' ? (
-                          row[p]
-                            ? <span className="text-indigo-400 font-bold">✓</span>
-                            : <span className="text-slate-700">—</span>
-                        ) : (
-                          <span className={`text-xs font-medium ${
-                            p === 'business' ? 'text-amber-400' :
-                            p === 'pro'      ? 'text-indigo-400' : 'text-slate-400'
-                          }`}>{row[p]}</span>
-                        )}
-                      </td>
-                    ))}
+              <figure className={styles.mp}>
+                <figcaption>App</figcaption>
+                <div className={styles.tl}>
+                  <div className={styles.br}>
+                    <i className={styles.lg} data-brand-initials="true" aria-hidden="true">RE</i>
+                    <span>
+                      <b data-brand-name="true">Rede Essencial</b>
+                      <small>Loja Centro</small>
+                    </span>
+                  </div>
+                  <h3>Clientes para recuperar</h3>
+                  <ul className={styles.mi}>
+                    <li><span className={styles.num}>3</span>Esperei muito tempo</li>
+                    <li><span className={styles.num}>6</span>A troca demorou</li>
+                  </ul>
+                </div>
+              </figure>
+
+              <figure className={styles.ds}>
+                <figcaption>Dashboard</figcaption>
+                <div className={styles.tl}>
+                  <div className={styles.br}>
+                    <i className={styles.lg} data-brand-initials="true" aria-hidden="true">RE</i>
+                    <span>
+                      <b data-brand-name="true">Rede Essencial</b>
+                      <small>Todas as lojas</small>
+                    </span>
+                  </div>
+                  <div className={styles.kp}>
+                    <div><small>NPS</small><span className={styles.num}>56</span></div>
+                    <div><small>Respostas</small><span className={styles.num}>200</span></div>
+                  </div>
+                  <div className={styles.kb}>
+                    <i style={{ flex: 68, background: 'var(--good)' }} />
+                    <i style={{ flex: 20, background: '#e0a32e' }} />
+                    <i style={{ flex: 12, background: 'var(--bad)' }} />
+                  </div>
+                  <div className={styles.mbr}>
+                    <span>Centro</span><i style={{ '--v': '82%' }} /><b>82</b>
+                    <span>Shopping</span><i style={{ '--v': '71%' }} /><b>71</b>
+                  </div>
+                </div>
+              </figure>
+            </div>
+            <p className={`${styles.ex} ${styles.mx}`}>Exemplos ilustrativos</p>
+          </div>
+        </section>
+
+        {/* ===== AVISO POR E-MAIL ===== */}
+        <section className={styles.mail}>
+          <div className={styles.w}>
+            <h2>Nota baixa?<br />O dono e o gerente ficam sabendo.</h2>
+            <div>
+              <p>
+                Quando chega uma nota de 0 a 6, a VozCX envia um e-mail para o dono da rede e para o gerente daquela loja, para agirem logo.
+              </p>
+              <small>Incluído no teste de 30 dias e nos planos Pro e Business.</small>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== PLANOS ===== */}
+        <section className={styles.sec} id="planos">
+          <div className={styles.w}>
+            <h2>Planos simples e transparentes</h2>
+            <div className={styles.pl}>
+              {planos.map(plano => (
+                <div key={plano.key} className={`${styles.p} ${plano.destaque ? styles.m : ''}`}>
+                  <h3>{plano.nome}</h3>
+                  <div className={styles.num}>
+                    {plano.preco}
+                    {plano.periodo.startsWith('/') && <small> {plano.periodo}</small>}
+                  </div>
+                  <p>{plano.periodo.startsWith('/') ? plano.descricao : plano.periodo}</p>
+                  <ul>
+                    {plano.recursos.map(r => <li key={r}>{r}</li>)}
+                  </ul>
+                  <Link href="/onboarding" className={`${styles.btn} ${styles[plano.variante]}`}>{plano.cta}</Link>
+                </div>
+              ))}
+            </div>
+
+            <div className={styles.compareWrap}>
+              <table className={styles.compareTable}>
+                <thead>
+                  <tr>
+                    <th>Recurso</th>
+                    <th>Free (30 dias)</th>
+                    <th>Pro</th>
+                    <th>Business</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {comparativo.map(row => (
+                    <tr key={row.recurso}>
+                      <td>{row.recurso}</td>
+                      {['free', 'pro', 'business'].map(p => (
+                        <td key={p}>
+                          {typeof row[p] === 'boolean' ? (
+                            row[p] ? <span className={styles.compareCheck}>✓</span> : <span className={styles.compareDash}>—</span>
+                          ) : (
+                            row[p]
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ===== CTA FINAL ===== */}
-      <section className="py-24 px-4 sm:px-6 bg-[#0a0d14]">
-        <div className="max-w-2xl mx-auto text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">
-            Transforme a voz do cliente em resultados reais.
-          </h2>
-          <p className="text-slate-400 mb-8">
-            Crie sua conta grátis em menos de 2 minutos.
-          </p>
-          <Link
-            href="/onboarding"
-            className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-8 py-3.5 rounded-xl transition"
-          >
-            Criar minha conta grátis <ArrowRight size={16} />
-          </Link>
-        </div>
-      </section>
+        {/* ===== CTA FINAL ===== */}
+        <section className={styles.end}>
+          <div className={styles.w}>
+            <h2>Coloque o QR Code no balcão e comece a ouvir.</h2>
+            <div className={styles.cta}>
+              <Link href="/onboarding" className={`${styles.btn} ${styles.y}`}>Criar minha conta grátis</Link>
+            </div>
+          </div>
+        </section>
+      </main>
 
       <PublicFooter />
 
